@@ -6,7 +6,7 @@ This document outlines the guidelines and best practices for developing and cont
 
 ## Development Environment Setup
 
-To get started, you need to have the Rust toolchain installed. The Minimum Supported Rust Version (MSRV) is 1.85.
+To get started, you need to have the Rust toolchain installed. The Minimum Supported Rust Version (MSRV) is 1.101.
 
 1. Clone the repository:
    ```bash
