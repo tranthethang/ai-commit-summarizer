@@ -1,12 +1,13 @@
-use crate::summarizer::AIConfig;
+//! Shared HTTP, prompt, and response helper utilities for summarizer clients.
+
 use std::time::Duration;
 
-/// Creates a new HTTP client with a 120-second timeout.
-pub fn build_http_client() -> reqwest::Client {
+/// Creates a new HTTP client with a 120-second timeout, returning an error on failure.
+pub fn try_build_http_client() -> anyhow::Result<reqwest::Client> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(120))
         .build()
-        .expect("Failed to build HTTP client")
+        .map_err(|e| anyhow::anyhow!("Failed to build HTTP client: {e}"))
 }
 
 /// Injects the git diff into the provided prompt template.
@@ -59,33 +60,7 @@ pub fn log_verbose_response(body: &str) {
     eprintln!("===============================================");
 }
 
-/// Helper to construct the Gemini-style JSON payload.
-pub fn build_gemini_payload(
-    system_prompt: &str,
-    user_prompt: &str,
-    config: &AIConfig,
-) -> serde_json::Value {
-    serde_json::json!({
-        "system_instruction": {
-            "parts": [{
-                "text": system_prompt
-            }]
-        },
-        "contents": [{
-            "role": "user",
-            "parts": [{
-                "text": user_prompt
-            }]
-        }],
-        "generationConfig": {
-            "temperature": config.temperature,
-            "topP": config.top_p,
-            "maxOutputTokens": config.num_predict,
-        }
-    })
-}
-
-/// Helper to check if the response status is successful, returning a detailed error if not.
+/// Checks if the response status is successful, returning a detailed error if not.
 pub async fn check_response_status(
     response: reqwest::Response,
     provider_name: &str,
@@ -104,30 +79,4 @@ pub async fn check_response_status(
         );
     }
     Ok(response)
-}
-
-/// Helper to extract and clean the commit message from a Gemini-style JSON response.
-pub fn parse_gemini_response(res_text: &str, verbose: bool) -> anyhow::Result<String> {
-    if verbose {
-        log_verbose_response(res_text);
-    }
-    let res_json: serde_json::Value = serde_json::from_str(res_text)?;
-    let commit_msg = res_json["candidates"][0]["content"]["parts"][0]["text"]
-        .as_str()
-        .unwrap_or("")
-        .trim();
-    clean_ai_response(commit_msg)
-}
-
-/// Helper to extract and clean the commit message from an OpenAI-style JSON response.
-pub fn parse_openai_response(res_text: &str, verbose: bool) -> anyhow::Result<String> {
-    if verbose {
-        log_verbose_response(res_text);
-    }
-    let res_json: serde_json::Value = serde_json::from_str(res_text)?;
-    let commit_msg = res_json["choices"][0]["message"]["content"]
-        .as_str()
-        .unwrap_or("")
-        .trim();
-    clean_ai_response(commit_msg)
 }

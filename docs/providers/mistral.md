@@ -1,32 +1,31 @@
 # Mistral AI Provider
 
-Mistral AI offers powerful open-weights and commercial models.
+Mistral AI provides open-weights and commercial models through an OpenAI-compatible endpoint (`type: "openai"`).
 
 ## Requirements
 
 1. Obtain a Mistral API key from the [Mistral Console](https://console.mistral.ai/).
-2. Choose a model. We recommend `mistral-small-latest` or `open-mixtral-8x22b` for commit message generation.
+2. Choose a model such as `mistral-small-latest`.
 
 ## Configuration
 
-Update your `asum.toml` file to use Mistral:
+Add a `mistral` provider to your `asum.json`:
 
-```toml
-[general]
-active_provider = "mistral"
-
-[mistral]
-api_key = "your-mistral-api-key"
-model = "mistral-small-latest"
+```json
+{
+  "default_model": "mistral/mistral-small-latest",
+  "providers": [
+    {
+      "slug": "mistral",
+      "type": "openai",
+      "url": "https://api.mistral.ai/v1",
+      "api_key": "YOUR_MISTRAL_API_KEY",
+      "reasoning": null
+    }
+  ]
+}
 ```
 
-## Custom URL
+Accepted `reasoning` values depend on the model. For example, Mistral Small 4 accepts only `"none"` and `"high"`, while Mistral Large 4 accepts `"low"`, `"medium"`, and `"high"`.
 
-If you need to route your requests through an enterprise proxy or use a different endpoint, you can optionally provide a `url` field:
-
-```toml
-[mistral]
-api_key = "your-mistral-api-key"
-model = "mistral-small-latest"
-url = "https://api.mistral.ai/v1/chat/completions"
-```
+`asum` appends `/chat/completions` to `url` automatically.

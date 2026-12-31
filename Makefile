@@ -1,4 +1,4 @@
-.PHONY: build release run dev test test-sequential format coverage install uninstall clean help
+.PHONY: build release run dev test test-sequential smoke format coverage install uninstall clean help
 
 # Default target
 all: build
@@ -32,6 +32,11 @@ test:
 ## test-sequential: Run all tests sequentially (recommended for isolated environments)
 test-sequential:
 	cargo test -- --test-threads=1
+
+## smoke: Run real-API smoke tests for providers with credentials set
+smoke:
+	@chmod +x ./bin/smoke.sh
+	./bin/smoke.sh
 
 ## format: Run code formatting (cargo fmt) and linting (clippy)
 format:

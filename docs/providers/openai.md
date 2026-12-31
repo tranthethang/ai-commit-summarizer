@@ -1,33 +1,33 @@
 # OpenAI Provider
 
-OpenAI provides industry-leading models like `gpt-4o` and `gpt-4o-mini`.
+OpenAI models use the Chat Completions protocol (`type: "openai"`).
 
 ## Requirements
 
 1. Obtain an API key from the [OpenAI Developer Platform](https://platform.openai.com/api-keys).
-2. Ensure you have sufficient credits or a linked billing account.
+2. Ensure your account has API billing enabled.
 
 ## Configuration
 
-Update your `asum.toml` file to use OpenAI:
+Add an `openai` provider to your `asum.json`:
 
-```toml
-[general]
-active_provider = "openai"
-
-[openai]
-api_key = "sk-..."
-model = "gpt-4o-mini"
+```json
+{
+  "default_model": "openai/gpt-6-luna",
+  "providers": [
+    {
+      "slug": "openai",
+      "type": "openai",
+      "api_key": "YOUR_OPENAI_API_KEY",
+      "reasoning": "low"
+    }
+  ]
+}
 ```
 
-## Custom URL / Compatible Endpoints
+## Notes
 
-Many other providers and local tools (like vLLM, LM Studio) expose an "OpenAI Compatible API". You can use the `openai` provider in `asum` to connect to them by overriding the `url`:
-
-```toml
-[openai]
-api_key = "your-api-key-if-needed"
-model = "your-model-name"
-# Example for a local OpenAI-compatible server
-url = "http://localhost:8000/v1/chat/completions"
-```
+- Leave out `temperature` and `top_p` when `reasoning` is enabled. Third-party sources report that `gpt-6-luna` accepts them only with reasoning off, and older reasoning models reject them always. If `defaults` sets them, add `"temperature": null` and `"top_p": null` to this provider.
+- Default base URL: `https://api.openai.com/v1` (`asum` appends `/chat/completions`).
+- When the URL host is `api.openai.com`, `max_output_tokens` is sent as `max_completion_tokens`. For all other hosts, it is sent as `max_tokens`.
+- For local or third-party OpenAI-compatible servers (such as vLLM or LM Studio), set `url` to the server's `/v1` base URL. An `api_key` is optional when using a custom `url`.

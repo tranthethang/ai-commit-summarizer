@@ -47,7 +47,7 @@ else
 fi
 
 TAR_NAME="${APP_NAME}-${TARGET}.tar.gz"
-DOWNLOAD_URL="https://github.com/${REPO}/releases/download/latest/${TAR_NAME}"
+DOWNLOAD_URL="https://github.com/${REPO}/releases/latest/download/${TAR_NAME}"
 TEMP_DIR=$(mktemp -d)
 
 # Download the archive
