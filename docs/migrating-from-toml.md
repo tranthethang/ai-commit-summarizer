@@ -40,10 +40,10 @@ The old OpenAI provider dropped `temperature` and `top_p` for reasoning models b
 
 `url` is now always a base URL. `asum` appends the endpoint path automatically (`/chat/completions`, `/models/{model}:generateContent`, or `/messages`).
 
-- **OpenAI-compatible providers** (OpenAI, Groq, Mistral, GitHub Models): remove `/chat/completions` from `url`.
+- **OpenAI-compatible providers** (OpenAI, Groq, Mistral): remove `/chat/completions` from `url`.
   - Groq: `https://api.groq.com/openai/v1`
   - Mistral: `https://api.mistral.ai/v1`
-  - GitHub Models: `https://models.github.ai/inference` (also add `headers` for `Accept` and `X-GitHub-Api-Version`)
+- **GitHub Models**: GitHub [retired the service on July 30, 2026](https://github.blog/changelog/2026-07-30-github-models-is-now-retired/). Move `[github]` to another provider.
 - **Custom Gemini URL**: include `/v1beta` in the base URL (for example, `https://your-proxy.example.com/v1beta`). The default base URL is `https://generativelanguage.googleapis.com/v1beta`.
 - **Ollama**: switch to `"type": "openai"` with `"url": "http://localhost:11434/v1"`. Ollama's native `/api/chat` and `/api/generate` endpoints are no longer used.
 - **Vertex AI**: use `"type": "gemini"`, `"auth": "gcloud"`, and move `project_id` and `location` into `url`:

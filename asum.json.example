@@ -54,17 +54,6 @@
       "reasoning": null
     },
     {
-      "slug": "github",
-      "type": "openai",
-      "url": "https://models.github.ai/inference",
-      "api_key": "YOUR_GITHUB_PAT",
-      "headers": {
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      },
-      "reasoning": null
-    },
-    {
       "slug": "ollama",
       "type": "openai",
       "url": "http://localhost:11434/v1",

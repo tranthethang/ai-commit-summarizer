@@ -46,7 +46,7 @@ sudo cp target/release/asum /usr/local/bin/
 ## Features
 
 - **Strict Conventional Commits**: Generates standardized headers matching `<type>(<scope>): <description>` and concise bullet-point bodies.
-- **Config-Driven Multi-Provider Support**: Connect to OpenAI, Anthropic Claude, Google Gemini, Google Vertex AI, Groq, Mistral AI, GitHub Models, Ollama, or any custom compatible endpoint from `asum.json` without code changes.
+- **Config-Driven Multi-Provider Support**: Connect to OpenAI, Anthropic Claude, Google Gemini, Google Vertex AI, Groq, Mistral AI, Ollama, or any custom compatible endpoint from `asum.json` without code changes.
 - **Cross-Provider Model Fallback**: Specify an ordered `fallback_models` list across any combination of providers and API types.
 - **Intelligent File List Fallback**: When staged changes contain no tracked source files (assets, binaries, or excluded files), `asum` falls back to summarizing the staged file list.
 - **Diff Reduction & Tree View**: Prepends a directory tree of staged files and supports `file` or `hunk` reduction modes to stay within context limits.
@@ -62,7 +62,6 @@ sudo cp target/release/asum /usr/local/bin/
 | Provider | API Type | Example Model | Setup Guide |
 | :--- | :--- | :--- | :--- |
 | **Anthropic Claude** | `claude` | `claude-sonnet-4-6` | [Anthropic Claude Setup Guide](./docs/providers/anthropic-claude.md) |
-| **GitHub Models** | `openai` | `openai/gpt-4o-mini` | [GitHub Models Setup Guide](./docs/providers/github.md) |
 | **Google Gemini** | `gemini` | `gemini-2.5-flash` | [Google Gemini Setup Guide](./docs/providers/google-gemini.md) |
 | **Google Vertex AI** | `gemini` (`auth: "gcloud"`) | `gemini-2.5-flash` | [Vertex AI Setup Guide](./docs/providers/vertexai.md) &middot; [gcloud Setup Guide](./docs/gcloud-setup.md) |
 | **Groq** | `openai` | `openai/gpt-oss-120b` | [Groq Setup Guide](./docs/providers/groq.md) |
