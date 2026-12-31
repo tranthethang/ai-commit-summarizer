@@ -407,18 +407,36 @@ fn test_debug_output_redacts_api_key_and_headers() {
 #[test]
 fn test_asum_json_example_loads_without_error() {
     let example_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("asum.json.example");
-    let cfg = asum::config::AsumConfig::load_from_path(&example_path)
+    let raw_text = fs::read_to_string(&example_path).expect("asum.json.example should be readable");
+    let cfg = parse_and_validate_json(&raw_text)
         .expect("asum.json.example should be a valid configuration");
-    assert_eq!(cfg.primary.slug, "openai");
-    assert_eq!(cfg.fallbacks.len(), 2);
 
-    // GPT-5.4 rejects sampling parameters while reasoning is on
-    assert!(cfg.primary.reasoning.is_some());
-    assert_eq!(cfg.primary.temperature, None);
-    assert_eq!(cfg.primary.top_p, None);
+    assert_eq!(cfg.primary.display_name(), "gemini/gemini-3.5-flash-lite");
+    let fallback_names: Vec<String> = cfg.fallbacks.iter().map(|m| m.display_name()).collect();
+    assert_eq!(
+        fallback_names,
+        vec!["openai/gpt-6-luna", "claude/claude-haiku-5-5"]
+    );
 
-    // Claude 4 and later reject requests that set both sampling parameters
-    let claude = &cfg.fallbacks[0];
-    assert_eq!(claude.api_type, ApiType::Claude);
-    assert!(claude.temperature.is_none() || claude.top_p.is_none());
+    // Claude Haiku 5.5 rejects custom sampling parameters, Vertex AI ignores them,
+    // and gpt-6-luna accepts them only with reasoning off.
+    for model in std::iter::once(&cfg.primary).chain(cfg.fallbacks.iter()) {
+        assert_eq!(model.reasoning.as_deref(), Some("low"));
+        assert_eq!(model.temperature, None);
+        assert_eq!(model.top_p, None);
+    }
+
+    // Parse raw JSON because unreferenced providers such as vertex are omitted from resolved config.
+    let raw_json: serde_json::Value =
+        serde_json::from_str(&raw_text).expect("asum.json.example should be valid JSON");
+    let slugs: Vec<&str> = raw_json["providers"]
+        .as_array()
+        .expect("providers should be an array")
+        .iter()
+        .map(|p| p["slug"].as_str().expect("provider slug should be string"))
+        .collect();
+    assert_eq!(slugs, vec!["gemini", "vertex", "openai", "claude"]);
+    assert!(!raw_text.contains("us-central1"));
+    assert!(!raw_text.contains("temperature"));
+    assert!(!raw_text.contains("top_p"));
 }
