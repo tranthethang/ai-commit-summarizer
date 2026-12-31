@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Logged loaded config path, active `slug/model`, and target URL host at info level without exposing API keys.
 
 ### Fixed
+- Load OS native TLS root certificates alongside bundled webpki roots (`reqwest` 0.12 with `rustls-tls-native-roots` and `rustls-tls-webpki-roots`) so HTTPS proxies signed by local or corporate CAs in the system trust store work.
 - Always exclude `asum.json` and `asum.toml` at any directory depth from staged git diffs, even when user `extensions` include them.
 - Restrict `auth: "gcloud"` to `https://` URLs on `googleapis.com`, so a config file cannot send the Google Cloud token to another host.
 - Hide the value in the error when `api_key`, `auth`, or `headers` is malformed.
