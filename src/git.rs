@@ -85,8 +85,10 @@ pub fn get_git_diff_in_path(extensions: &[String], path: &str) -> anyhow::Result
         ":(exclude)package-lock.json",
         ":(exclude)pnpm-lock.yaml",
         ":(exclude)*.min.js",
-        ":(exclude,glob)**/asum.json",
-        ":(exclude,glob)**/asum.toml",
+        // `top` anchors at the repository root, so a root-anchored extension pattern
+        // used from a subdirectory cannot bring the config back in
+        ":(top,exclude,glob)**/asum.json",
+        ":(top,exclude,glob)**/asum.toml",
     ]);
 
     let output = Command::new("git").args(args).current_dir(path).output()?;

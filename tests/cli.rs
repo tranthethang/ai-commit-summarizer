@@ -250,6 +250,41 @@ fn test_run_app_cross_api_type_fallback_openai_to_claude() {
 }
 
 #[test]
+fn test_run_app_logs_fallback_hosts_and_reports_error_causes_without_url() {
+    let dir = tempdir().unwrap();
+    init_git_with_staged_file(dir.path(), "lib.rs", "pub fn hi() {}");
+
+    // Port 1 refuses connections, so both providers fail at the transport level
+    fs::write(
+        dir.path().join("asum.json"),
+        r#"{
+            "default_model": "primary/m1",
+            "fallback_models": ["backup/m2"],
+            "providers": [
+                { "slug": "primary", "type": "openai", "url": "http://127.0.0.1:1/v1" },
+                { "slug": "backup", "type": "openai", "url": "http://user:url-secret@localhost:1/v1" }
+            ]
+        }"#,
+    )
+    .unwrap();
+
+    Command::cargo_bin("asum")
+        .unwrap()
+        .current_dir(dir.path())
+        .env("HOME", dir.path())
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("backup/m2' (host: localhost)"))
+        .stderr(predicate::str::contains(
+            "- primary/m1: primary/m1: HTTP request failed: ",
+        ))
+        .stderr(predicate::str::contains(
+            "- backup/m2: backup/m2: HTTP request failed: ",
+        ))
+        .stderr(predicate::str::contains("url-secret").not());
+}
+
+#[test]
 fn test_run_app_with_tree_view_hunk_reduction_and_truncation() {
     let dir = tempdir().unwrap();
     init_git_with_staged_file(

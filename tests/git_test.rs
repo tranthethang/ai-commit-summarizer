@@ -362,4 +362,13 @@ fn test_get_git_diff_excludes_asum_configs_at_any_depth() {
     assert!(!diff_explicit.contains("root-secret"));
     assert!(!diff_explicit.contains("nested-secret"));
     assert!(!diff_explicit.contains("toml-secret"));
+
+    // A root-anchored pattern used from a subdirectory must not reach the root config
+    let rooted_exts = vec![":(top)*.json".to_string(), ":(top)*.toml".to_string()];
+    let diff_rooted =
+        get_git_diff_in_path(&rooted_exts, repo_path.join("sub").to_str().unwrap()).unwrap();
+    assert!(diff_rooted.contains("demo-pkg"));
+    assert!(!diff_rooted.contains("root-secret"));
+    assert!(!diff_rooted.contains("nested-secret"));
+    assert!(!diff_rooted.contains("toml-secret"));
 }

@@ -32,6 +32,10 @@ If only `asum.toml` exists, `asum` exits with an error linking to this guide. If
 | `[vertexai].project_id`, `location` | `providers[].url` | Folded into the Vertex AI base URL with `type: "gemini"` and `auth: "gcloud"`. |
 | `[vertexai].access_token` | Removed | Static `access_token` is dropped. Authenticate via `gcloud` (`auth: "gcloud"`). |
 
+## Sampling Parameters
+
+The old OpenAI provider dropped `temperature` and `top_p` for reasoning models by name. `asum` no longer checks model names and sends what you configure. Set both to `null` on a provider whose model rejects them, such as OpenAI reasoning models and Claude models. See the [OpenAI](./providers/openai.md) and [Claude](./providers/anthropic-claude.md) guides.
+
 ## URL Changes
 
 `url` is now always a base URL. `asum` appends the endpoint path automatically (`/chat/completions`, `/models/{model}:generateContent`, or `/messages`).
@@ -63,7 +67,7 @@ top_p = 0.9
 
 [groq]
 api_key = "gsk_..."
-model = "llama-3.3-70b-versatile"
+model = "openai/gpt-oss-120b"
 
 [ollama]
 model = "qwen2.5-coder:3b"
@@ -74,7 +78,7 @@ url = "http://localhost:11434/api/chat"
 
 ```json
 {
-  "default_model": "groq/llama-3.3-70b-versatile",
+  "default_model": "groq/openai/gpt-oss-120b",
   "fallback_models": ["ollama/qwen2.5-coder:3b"],
   "defaults": {
     "max_output_tokens": 4096,

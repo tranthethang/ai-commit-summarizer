@@ -97,7 +97,7 @@ pub async fn run_app(cli: Cli) -> anyhow::Result<()> {
             }
         }
         Err(e) => {
-            error!("Summarization failed: {}", e);
+            error!("Summarization failed: {:#}", e);
             return Err(e);
         }
     }

@@ -201,6 +201,25 @@ fn test_missing_api_key_rules() {
 }
 
 #[test]
+fn test_invalid_url_fails_without_echoing_the_value() {
+    for url in [
+        "localhost:11434/v1",
+        "ftp://host/v1",
+        "not a url?key=url-secret",
+    ] {
+        let json = format!(
+            r#"{{"default_model":"a/m","providers":[{{"slug":"a","type":"openai","url":"{url}"}}]}}"#
+        );
+        let msg = format!("{:#}", parse_and_validate_json(&json).unwrap_err());
+        assert!(
+            msg.contains("Provider 'a'") && msg.contains("'url'"),
+            "{msg}"
+        );
+        assert!(!msg.contains("url-secret"), "{msg}");
+    }
+}
+
+#[test]
 fn test_gcloud_auth_validation() {
     let gcloud_openai = r#"{
         "default_model": "o/m",
@@ -342,4 +361,14 @@ fn test_asum_json_example_loads_without_error() {
         .expect("asum.json.example should be a valid configuration");
     assert_eq!(cfg.primary.slug, "openai");
     assert_eq!(cfg.fallbacks.len(), 2);
+
+    // GPT-5.4 rejects sampling parameters while reasoning is on
+    assert!(cfg.primary.reasoning.is_some());
+    assert_eq!(cfg.primary.temperature, None);
+    assert_eq!(cfg.primary.top_p, None);
+
+    // Claude 4 and later reject requests that set both sampling parameters
+    let claude = &cfg.fallbacks[0];
+    assert_eq!(claude.api_type, ApiType::Claude);
+    assert!(claude.temperature.is_none() || claude.top_p.is_none());
 }

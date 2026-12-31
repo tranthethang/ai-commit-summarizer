@@ -44,10 +44,10 @@ impl Summarizer for FallbackSummarizer {
             Ok(result) => return Ok(result),
             Err(e) => {
                 error!(
-                    "Primary provider '{}' failed: {}. Trying fallbacks...",
+                    "Primary provider '{}' failed: {:#}. Trying fallbacks...",
                     self.primary.name, e
                 );
-                errors.push(format!("{}: {}", self.primary.name, e));
+                errors.push(format!("{}: {:#}", self.primary.name, e));
             }
         }
 
@@ -66,8 +66,8 @@ impl Summarizer for FallbackSummarizer {
                     return Ok(result);
                 }
                 Err(e) => {
-                    warn!("Fallback provider '{}' failed: {}", named.name, e);
-                    errors.push(format!("{}: {}", named.name, e));
+                    warn!("Fallback provider '{}' failed: {:#}", named.name, e);
+                    errors.push(format!("{}: {:#}", named.name, e));
                 }
             }
         }

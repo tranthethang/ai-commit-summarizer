@@ -46,16 +46,11 @@ pub async fn get_summarizer(
         return Ok(primary_summarizer);
     }
 
-    let fallback_names: Vec<String> = config
-        .fallbacks
-        .iter()
-        .map(|fb| fb.display_name())
-        .collect();
-    info!("Fallback models: {:?}", fallback_names);
-
     let mut fallback_summarizers = Vec::with_capacity(config.fallbacks.len());
     for fb_model in config.fallbacks {
         let fb_name = fb_model.display_name();
+        let fb_host = url_host(&fb_model.url).unwrap_or_else(|| "unknown".to_string());
+        info!("Fallback model '{}' (host: {})", fb_name, fb_host);
         let fb_ctx = ApiContext::new(
             fb_model,
             config.system_prompt.clone(),

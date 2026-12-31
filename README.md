@@ -65,7 +65,7 @@ sudo cp target/release/asum /usr/local/bin/
 | **GitHub Models** | `openai` | `openai/gpt-4o-mini` | [GitHub Models Setup Guide](./docs/providers/github.md) |
 | **Google Gemini** | `gemini` | `gemini-2.5-flash` | [Google Gemini Setup Guide](./docs/providers/google-gemini.md) |
 | **Google Vertex AI** | `gemini` (`auth: "gcloud"`) | `gemini-2.5-flash` | [Vertex AI Setup Guide](./docs/providers/vertexai.md) &middot; [gcloud Setup Guide](./docs/gcloud-setup.md) |
-| **Groq** | `openai` | `llama-3.3-70b-versatile` | [Groq Setup Guide](./docs/providers/groq.md) |
+| **Groq** | `openai` | `openai/gpt-oss-120b` | [Groq Setup Guide](./docs/providers/groq.md) |
 | **Mistral AI** | `openai` | `mistral-small-latest` | [Mistral AI Setup Guide](./docs/providers/mistral.md) |
 | **Ollama** | `openai` | `qwen2.5-coder:3b` | [Ollama Setup Guide](./docs/providers/ollama.md) |
 | **OpenAI** | `openai` | `gpt-5.4` | [OpenAI Setup Guide](./docs/providers/openai.md) |

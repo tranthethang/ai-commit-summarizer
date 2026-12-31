@@ -251,6 +251,28 @@ async fn test_openai_rate_limit_retry_succeeds_and_exhausts() {
 }
 
 #[tokio::test]
+async fn test_openai_content_chunk_list_returns_only_text() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let _ = read_http_request(&mut socket).await;
+        let response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":[{\"type\":\"thinking\",\"thinking\":[{\"type\":\"text\",\"text\":\"hmm\"}]},{\"type\":\"text\",\"text\":\"fix: chunked\"}]}}]}";
+        socket.write_all(response.as_bytes()).await.unwrap();
+    });
+
+    let ctx = ApiContext::new(
+        sample_model(format!("http://{addr}/v1")),
+        "sys".to_string(),
+        "{{diff}}".to_string(),
+        false,
+    );
+    let client = OpenAiClient::new(ctx).unwrap();
+    assert_eq!(client.summarize("diff").await.unwrap(), "fix: chunked");
+}
+
+#[tokio::test]
 async fn test_openai_error_responses() {
     let cases = [
         (

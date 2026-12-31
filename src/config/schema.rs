@@ -146,6 +146,11 @@ fn non_empty(value: Option<&str>) -> Option<String> {
     value.and_then(|s| (!s.trim().is_empty()).then(|| s.trim().to_string()))
 }
 
+fn is_http_url(url: &str) -> bool {
+    reqwest::Url::parse(url)
+        .is_ok_and(|parsed| matches!(parsed.scheme(), "http" | "https") && parsed.has_host())
+}
+
 fn merge_param<T: Clone>(default: &Option<T>, override_val: &Option<Option<T>>) -> Option<T> {
     match override_val {
         None => default.clone(),
@@ -158,6 +163,15 @@ fn validate_provider_structure(provider: &RawProvider) -> Result<()> {
     if provider.slug.trim().is_empty() || provider.slug.contains('/') {
         bail!(
             "Invalid provider slug '{}': 'slug' must be non-empty and must not contain '/'",
+            provider.slug
+        );
+    }
+    if let Some(url) = non_empty(provider.url.as_deref())
+        && !is_http_url(&url)
+    {
+        // The value can hold credentials, so the message does not repeat it
+        bail!(
+            "Provider '{}': 'url' must be an absolute http:// or https:// URL",
             provider.slug
         );
     }

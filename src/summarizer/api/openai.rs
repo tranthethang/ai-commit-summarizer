@@ -92,14 +92,18 @@ impl OpenAiClient {
             }
         }
 
-        let content = choice
-            .get("message")
-            .and_then(|m| m.get("content"))
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .trim();
+        // Some compatible servers return a list of typed chunks when reasoning is on
+        let content: String = match choice.get("message").and_then(|m| m.get("content")) {
+            Some(Value::String(text)) => text.clone(),
+            Some(Value::Array(chunks)) => chunks
+                .iter()
+                .filter(|chunk| chunk.get("type").and_then(Value::as_str) == Some("text"))
+                .filter_map(|chunk| chunk.get("text").and_then(Value::as_str))
+                .collect(),
+            _ => String::new(),
+        };
 
-        clean_ai_response(content).map_err(|e| anyhow::anyhow!("{label}: {e}"))
+        clean_ai_response(content.trim()).map_err(|e| anyhow::anyhow!("{label}: {e}"))
     }
 }
 

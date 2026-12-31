@@ -145,6 +145,8 @@ pub async fn post_json(
             .json(body)
             .send()
             .await
+            // The configured URL can hold credentials, so keep it out of the error
+            .map_err(reqwest::Error::without_url)
             .with_context(|| format!("{label}: HTTP request failed"))?;
 
         if response.status() == StatusCode::TOO_MANY_REQUESTS {
@@ -168,6 +170,7 @@ pub async fn post_json(
         let text = response
             .text()
             .await
+            .map_err(reqwest::Error::without_url)
             .with_context(|| format!("{label}: failed to read response body"))?;
         if verbose {
             log_verbose_response(&text);
