@@ -28,7 +28,9 @@ Put your GCP project ID and location directly in the base `url`. `asum` appends 
 }
 ```
 
-### Regional Endpoint
+### Multi-Region Endpoint
+
+The `us` and `eu` locations use a `.rep.googleapis.com` hostname. For `eu`, replace `us` with `eu` in both places.
 
 ```json
 {
@@ -38,7 +40,7 @@ Put your GCP project ID and location directly in the base `url`. `asum` appends 
       "slug": "vertex",
       "type": "gemini",
       "auth": "gcloud",
-      "url": "https://us-aiplatform.googleapis.com/v1/projects/YOUR_GCP_PROJECT_ID/locations/us/publishers/google",
+      "url": "https://aiplatform.us.rep.googleapis.com/v1/projects/YOUR_GCP_PROJECT_ID/locations/us/publishers/google",
       "reasoning": "low"
     }
   ]
@@ -48,5 +50,6 @@ Put your GCP project ID and location directly in the base `url`. `asum` appends 
 ## Notes
 
 - Model availability depends on the Vertex AI location. For `gemini-3.5-flash-lite`, Google lists `global`, `us`, `eu`, and `asia-south1`, and does not list `us-central1`.
+- A single region such as `asia-south1` uses the `https://asia-south1-aiplatform.googleapis.com` hostname with `locations/asia-south1`.
 - `auth: "gcloud"` requires `type: "gemini"` and an explicit `https://` `url` on `googleapis.com`. Other hosts are rejected, so that a config file cannot send your Google Cloud token elsewhere.
 - Static `access_token` values are not supported; authenticate via `gcloud`.
