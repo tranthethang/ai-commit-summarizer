@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Always exclude `asum.json` and `asum.toml` at any directory depth from staged git diffs, even when user `extensions` include them.
+- Restrict `auth: "gcloud"` to `https://` URLs on `googleapis.com`, so a config file cannot send the Google Cloud token to another host.
+- Hide the value in the error when `api_key`, `auth`, or `headers` is malformed.
+- Treat Mistral `model_length` and `error`, and Claude `model_context_window_exceeded`, as failures so that fallback runs.
 - Include the primary provider error first in combined fallback error messages.
 - Fixed typo in installation script.
 - Added exit status checks on git command invocations.

@@ -109,6 +109,11 @@ async fn test_claude_error_stop_reasons_and_empty_output() {
             "max_tokens",
         ),
         (
+            "context window",
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"stop_reason\":\"model_context_window_exceeded\",\"content\":[{\"type\":\"text\",\"text\":\"cut\"}]}",
+            "model_context_window_exceeded",
+        ),
+        (
             "refusal",
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"stop_reason\":\"refusal\",\"content\":[]}",
             "refusal",

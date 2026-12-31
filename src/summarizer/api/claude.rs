@@ -75,6 +75,9 @@ impl ClaudeClient {
                 "max_tokens" => bail!(
                     "{label}: response truncated (stop_reason: max_tokens); increase max_output_tokens"
                 ),
+                "model_context_window_exceeded" => bail!(
+                    "{label}: response truncated (stop_reason: model_context_window_exceeded); reduce diff.max_length"
+                ),
                 "refusal" => bail!("{label}: response refused (stop_reason: refusal)"),
                 _ => {}
             }

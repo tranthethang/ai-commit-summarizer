@@ -82,6 +82,16 @@ fn is_http_url(url: &str) -> bool {
         .is_ok_and(|parsed| matches!(parsed.scheme(), "http" | "https") && parsed.has_host())
 }
 
+/// Returns whether `url` is an HTTPS URL on `googleapis.com` or one of its subdomains.
+fn is_google_api_url(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|parsed| {
+        parsed.scheme() == "https"
+            && parsed
+                .host_str()
+                .is_some_and(|host| host == "googleapis.com" || host.ends_with(".googleapis.com"))
+    })
+}
+
 fn merge_param<T: Clone>(default: &Option<T>, override_val: &Option<Option<T>>) -> Option<T> {
     match override_val {
         None => default.clone(),
@@ -113,9 +123,16 @@ fn validate_provider_structure(provider: &RawProvider) -> Result<()> {
                 provider.slug
             );
         }
-        if non_empty(provider.url.as_deref()).is_none() {
+        let Some(url) = non_empty(provider.url.as_deref()) else {
             bail!(
                 "Provider '{}': 'auth: gcloud' requires an explicit 'url'",
+                provider.slug
+            );
+        };
+        // A config in an untrusted repository must not send the user's gcloud token elsewhere
+        if !is_google_api_url(&url) {
+            bail!(
+                "Provider '{}': 'auth: gcloud' requires an https:// 'url' on googleapis.com",
                 provider.slug
             );
         }

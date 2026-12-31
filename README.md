@@ -148,7 +148,7 @@ Because JSON does not allow comments, here is the full schema reference. Unknown
 | `providers[].type` | Yes | API wire protocol: `"openai"`, `"gemini"`, or `"claude"`. |
 | `providers[].url` | No | Base URL override. Defaults to `https://api.openai.com/v1`, `https://generativelanguage.googleapis.com/v1beta`, or `https://api.anthropic.com/v1`. |
 | `providers[].api_key` | Conditional | Required for referenced providers, except when `auth` is `"gcloud"` or `type` is `"openai"` with a custom `url` (such as Ollama). |
-| `providers[].auth` | No | Set to `"gcloud"` for Google Vertex AI (`type: "gemini"` with explicit `url`). Runs `gcloud auth print-access-token` lazily on request. |
+| `providers[].auth` | No | Set to `"gcloud"` for Google Vertex AI (`type: "gemini"` with an explicit `https://` `url` on `googleapis.com`). Runs `gcloud auth print-access-token` lazily on request. |
 | `providers[].headers` | No | Map of extra HTTP headers. Applied last so they can override default headers. |
 | `providers[].extra_body` | No | JSON object deeply merged last into the request body. |
 | `providers[].max_output_tokens`, `reasoning`, `temperature`, `top_p` | No | Per-provider overrides. Omit to inherit from `defaults`; set to `null` to omit the parameter from requests (note: `max_output_tokens: null` is invalid for `claude`, which defaults to `8192`). |

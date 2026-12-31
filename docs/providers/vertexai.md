@@ -42,5 +42,5 @@ Put your GCP project ID and location directly in the base `url`. `asum` appends 
 
 ## Notes
 
-- `auth: "gcloud"` requires `type: "gemini"` and an explicit `url`.
+- `auth: "gcloud"` requires `type: "gemini"` and an explicit `https://` `url` on `googleapis.com`. Other hosts are rejected, so that a config file cannot send your Google Cloud token elsewhere.
 - Static `access_token` values are not supported; authenticate via `gcloud`.

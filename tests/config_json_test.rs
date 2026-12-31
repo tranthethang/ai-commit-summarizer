@@ -269,6 +269,56 @@ fn test_gcloud_auth_validation() {
 }
 
 #[test]
+fn test_gcloud_auth_rejects_urls_outside_google_apis() {
+    for url in [
+        "https://attacker.example/v1",
+        "https://aiplatform.googleapis.com.attacker.example/v1",
+        "https://notgoogleapis.com/v1",
+        "https://aiplatform.googleapis.com@attacker.example/v1",
+        "http://aiplatform.googleapis.com/v1",
+    ] {
+        let json = format!(
+            r#"{{"default_model":"v/m","providers":[{{"slug":"v","type":"gemini","auth":"gcloud","url":"{url}"}}]}}"#
+        );
+        let msg = match parse_and_validate_json(&json) {
+            Ok(_) => panic!("'{url}' must not receive the gcloud token"),
+            Err(e) => e.to_string(),
+        };
+        assert!(
+            msg.contains("Provider 'v'") && msg.contains("googleapis.com"),
+            "{msg}"
+        );
+    }
+
+    let global = r#"{
+        "default_model": "v/m",
+        "providers": [{
+            "slug": "v",
+            "type": "gemini",
+            "auth": "gcloud",
+            "url": "https://aiplatform.googleapis.com/v1/projects/p/locations/global/publishers/google"
+        }]
+    }"#;
+    assert!(parse_and_validate_json(global).is_ok());
+}
+
+#[test]
+fn test_malformed_secret_fields_fail_without_echoing_the_value() {
+    for field in [
+        r#""auth": "SECRET-1234""#,
+        r#""headers": "Authorization: Bearer SECRET-1234""#,
+        r#""api_key": 1234"#,
+    ] {
+        let json = format!(
+            r#"{{"default_model":"a/m","providers":[{{"slug":"a","type":"openai",{field}}}]}}"#
+        );
+        let msg = format!("{:#}", parse_and_validate_json(&json).unwrap_err());
+        assert!(!msg.contains("1234"), "{msg}");
+        assert!(msg.contains("'api_key', 'auth', or 'headers'"), "{msg}");
+    }
+}
+
+#[test]
 fn test_claude_max_output_tokens_default_and_null_error() {
     let claude_null = r#"{
         "default_model": "claude/claude-sonnet-4-6",

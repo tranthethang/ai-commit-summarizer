@@ -49,6 +49,7 @@ The old OpenAI provider dropped `temperature` and `top_p` for reasoning models b
 - **Vertex AI**: use `"type": "gemini"`, `"auth": "gcloud"`, and move `project_id` and `location` into `url`:
   - Regional: `https://<location>-aiplatform.googleapis.com/v1/projects/<project_id>/locations/<location>/publishers/google`
   - Global: `https://aiplatform.googleapis.com/v1/projects/<project_id>/locations/global/publishers/google`
+  - Proxy URLs on other hosts are not supported with `auth: "gcloud"`.
 
 ## Example Before and After
 

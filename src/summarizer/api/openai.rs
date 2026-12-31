@@ -85,6 +85,11 @@ impl OpenAiClient {
                 "length" => bail!(
                     "{label}: response truncated (finish_reason: length); increase max_output_tokens"
                 ),
+                // Mistral reports a full context window and a failed generation this way
+                "model_length" => bail!(
+                    "{label}: response truncated (finish_reason: model_length); the context window is full, reduce diff.max_length"
+                ),
+                "error" => bail!("{label}: generation failed (finish_reason: error)"),
                 "content_filter" => {
                     bail!("{label}: response refused (finish_reason: content_filter)")
                 }

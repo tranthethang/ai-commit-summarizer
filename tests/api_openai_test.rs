@@ -281,6 +281,16 @@ async fn test_openai_error_responses() {
             "max_output_tokens",
         ),
         (
+            "context window",
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"choices\":[{\"finish_reason\":\"model_length\",\"message\":{\"content\":\"feat: cut\"}}]}",
+            "model_length",
+        ),
+        (
+            "generation error",
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"choices\":[{\"finish_reason\":\"error\",\"message\":{\"content\":\"feat: cut\"}}]}",
+            "finish_reason: error",
+        ),
+        (
             "filtered",
             "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"choices\":[{\"finish_reason\":\"content_filter\",\"message\":{\"content\":\"\"}}]}",
             "content_filter",
