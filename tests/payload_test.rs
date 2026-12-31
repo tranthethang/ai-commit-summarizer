@@ -1,23 +1,31 @@
-use asum::config::{AsumConfig, DiffReductionMode, ProviderConfig};
+use asum::config::{ApiType, AsumConfig, DiffReductionMode, ResolvedModel};
 use asum::payload::{assemble_payload, get_tree_view, get_truncated_diff};
+use std::collections::BTreeMap;
 
 fn get_test_config() -> AsumConfig {
     AsumConfig {
-        provider: ProviderConfig::Ollama {
-            model: "llama3".to_string(),
-            url: "http://localhost:11434".to_string(),
+        primary: ResolvedModel {
+            slug: "local".to_string(),
+            api_type: ApiType::OpenAi,
+            model: "test-model".to_string(),
+            url: "http://localhost:11434/v1".to_string(),
+            api_key: None,
+            auth: None,
+            headers: BTreeMap::new(),
+            extra_body: None,
+            max_output_tokens: Some(100),
+            reasoning: None,
+            temperature: Some(0.7),
+            top_p: Some(1.0),
         },
+        fallbacks: vec![],
         max_diff_length: 100,
-        git_extensions: vec![".rs".to_string()],
+        git_extensions: vec!["*.rs".to_string()],
         enable_tree_view: true,
         diff_reduction_mode: DiffReductionMode::File,
         max_hunks_per_file: 3,
         system_prompt: "sys".to_string(),
         user_prompt: "user".to_string(),
-        ai_temperature: 0.7,
-        ai_top_p: 1.0,
-        ai_num_predict: 100,
-        fallbacks: vec![],
     }
 }
 
@@ -50,7 +58,6 @@ fn test_get_truncated_diff_with_truncation() {
     config.max_diff_length = 5;
     let diff = "long diff text";
     let res = get_truncated_diff(diff, &config);
-    // Should truncate/reduce
     assert!(res.len() <= 5 || res.contains("diff"));
 }
 

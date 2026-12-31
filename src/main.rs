@@ -1,20 +1,19 @@
 //! ASUM - AI Commit Summarizer
 //!
 //! This tool automatically generates professional commit messages based on staged changes
-//! using AI providers like Google Gemini or local Ollama instances.
+//! using configurable LLM providers defined in `asum.json`.
 
 use anyhow::Context;
 use arboard::Clipboard;
-use asum::config::{AsumConfig, verify_toml};
+use asum::config::AsumConfig;
 use asum::git::commit_message_via_stdin;
 use asum::payload::prepare_payload;
 use asum::shell::{escape_posix_single_quoted, should_commit_after_confirm};
 use asum::summarizer::get_summarizer;
+use clap::{Parser, Subcommand};
 use std::io::{self, Write};
 use tracing::{error, info, warn};
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
-
-use clap::{Parser, Subcommand};
 
 /// Command-line arguments for asum.
 #[derive(Parser, Debug)]
@@ -39,7 +38,7 @@ pub struct Cli {
 /// Available subcommands for asum.
 #[derive(Subcommand, Debug)]
 pub enum Commands {
-    /// Verify the syntax and completeness of asum.toml
+    /// Verify the syntax and completeness of asum.json
     Verify,
 }
 
@@ -72,8 +71,9 @@ pub async fn run_app(cli: Cli) -> anyhow::Result<()> {
         return handle_verify_command();
     }
 
-    // Load Configuration (prioritize local asum.toml, then ~/.asum/asum.toml)
-    let config = AsumConfig::load().context("Failed to load configuration")?;
+    // Load configuration (prioritize local ./asum.json, then ~/.asum/asum.json)
+    let (config, config_path) = AsumConfig::load().context("Failed to load configuration")?;
+    info!("Loaded config: {}", config_path.display());
 
     let payload = prepare_payload(&config)?;
     if payload.is_empty() {
@@ -83,12 +83,10 @@ pub async fn run_app(cli: Cli) -> anyhow::Result<()> {
 
     info!("AI is analyzing your changes...");
 
-    // 4. Initialize the AI summarizer based on the active provider (e.g., Gemini, Ollama)
     let summarizer = get_summarizer(config, cli.verbose)
         .await
         .context("Failed to get summarizer")?;
 
-    // 5. Request the AI to generate a commit message based on the payload
     match summarizer.summarize(&payload).await {
         Ok(final_msg) => {
             println!("{}", final_msg);
@@ -108,36 +106,15 @@ pub async fn run_app(cli: Cli) -> anyhow::Result<()> {
 }
 
 fn handle_verify_command() -> anyhow::Result<()> {
-    // Find local config path
-    let local_path = std::path::Path::new("asum.toml");
-    let global_path = home::home_dir().map(|mut p| {
-        p.push(".asum");
-        p.push("asum.toml");
-        p
-    });
-
-    let config_path = if local_path.exists() {
-        Some(local_path.to_path_buf())
-    } else if let Some(ref p) = global_path {
-        if p.exists() { Some(p.clone()) } else { None }
-    } else {
-        None
-    };
-
-    if let Some(path) = config_path {
-        match verify_toml(&path) {
-            Ok(_) => {
-                println!("[OK] {} syntax is valid.", path.display());
-                Ok(())
-            }
-            Err(e) => {
-                error!("{} syntax error: {}", path.display(), e);
-                Err(anyhow::anyhow!("{} syntax error: {}", path.display(), e))
-            }
+    match AsumConfig::load() {
+        Ok((_config, path)) => {
+            println!("[OK] {} is valid.", path.display());
+            Ok(())
         }
-    } else {
-        error!("Configuration file 'asum.toml' not found locally or in ~/.asum/asum.toml");
-        Err(anyhow::anyhow!("asum.toml not found"))
+        Err(e) => {
+            error!("{:#}", e);
+            Err(e)
+        }
     }
 }
 

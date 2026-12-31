@@ -1,51 +1,23 @@
 //! AI summarizer module for ASUM.
 //!
-//! This module defines the summarization interface and factory logic
-//! for various AI providers like Gemini and Ollama.
+//! This module defines the `Summarizer` trait, API clients, and factory logic
+//! for building primary and fallback summarizers from `AsumConfig`.
 
 pub mod api;
 pub mod fallback;
-pub mod gemini;
-pub mod github;
-pub mod groq;
 pub mod helpers;
-pub mod mistral;
-pub mod ollama;
-pub mod openai;
-pub mod provider_config;
-pub mod vertexai;
 
-use crate::config::{AsumConfig, ProviderConfig};
+use crate::config::AsumConfig;
+use crate::summarizer::api::{ApiContext, build_client, url_host};
 use async_trait::async_trait;
 use tracing::info;
 
-use provider_config::resolve_provider_config;
-
 pub use helpers::{
-    build_gemini_payload, build_http_client, check_response_status, clean_ai_response,
-    generate_prompt, log_verbose_prompt, log_verbose_response, parse_gemini_response,
-    parse_openai_response,
+    check_response_status, clean_ai_response, generate_prompt, log_verbose_prompt,
+    log_verbose_response, try_build_http_client,
 };
 
-/// Configuration specifically for the AI model execution.
-/// This is derived from the main `AsumConfig` but tailored for the providers.
-#[derive(Debug, Clone)]
-pub struct AIConfig {
-    pub model: String,
-    pub temperature: f64,
-    pub top_p: f64,
-    pub num_predict: i32,
-    pub api_url: Option<String>,
-    pub api_key: Option<String>,
-    pub system_prompt: String,
-    pub user_prompt: String,
-    pub project_id: Option<String>,
-    pub location: Option<String>,
-    pub verbose: bool,
-}
-
 /// Trait defining the behavior of an AI commit summarizer.
-/// Any new AI provider must implement this trait.
 #[cfg_attr(test, mockall::automock)]
 #[async_trait]
 pub trait Summarizer: Send + Sync {
@@ -53,76 +25,51 @@ pub trait Summarizer: Send + Sync {
     async fn summarize(&self, diff: &str) -> anyhow::Result<String>;
 }
 
-/// Builds a concrete `Summarizer` from a `ProviderConfig` and shared settings.
-fn build_summarizer_for_provider(
-    provider_config: &ProviderConfig,
-    config: &AsumConfig,
-    verbose: bool,
-) -> anyhow::Result<(String, Box<dyn Summarizer>)> {
-    let (model, api_url, api_key, project_id, location, provider_name) =
-        resolve_provider_config(provider_config)?;
-
-    let ai_config = AIConfig {
-        model,
-        temperature: config.ai_temperature,
-        top_p: config.ai_top_p,
-        num_predict: config.ai_num_predict,
-        api_url,
-        api_key,
-        system_prompt: config.system_prompt.clone(),
-        user_prompt: config.user_prompt.clone(),
-        project_id,
-        location,
-        verbose,
-    };
-
-    let summarizer: Box<dyn Summarizer> = match provider_name {
-        "ollama" => Box::new(ollama::OllamaProvider::new(ai_config)),
-        "gemini" => Box::new(gemini::GeminiProvider::new(ai_config)),
-        "openai" => Box::new(openai::OpenAIProvider::new(ai_config)),
-        "vertexai" => Box::new(vertexai::VertexAIProvider::new(ai_config)),
-        "groq" => Box::new(groq::GroqProvider::new(ai_config)),
-        "mistral" => Box::new(mistral::MistralProvider::new(ai_config)),
-        "github" => Box::new(github::GithubProvider::new(ai_config)),
-        _ => return Err(anyhow::anyhow!("Unknown provider: {}", provider_name)),
-    };
-
-    Ok((provider_name.to_string(), summarizer))
-}
-
+/// Builds the active `Summarizer`, wrapped in a `FallbackSummarizer` when fallbacks are configured.
 pub async fn get_summarizer(
     config: AsumConfig,
     verbose: bool,
 ) -> anyhow::Result<Box<dyn Summarizer>> {
-    let (primary_name, primary_summarizer) =
-        build_summarizer_for_provider(&config.provider, &config, verbose)?;
+    let primary_name = config.primary.display_name();
+    let primary_host = url_host(&config.primary.url).unwrap_or_else(|| "unknown".to_string());
+    info!("Using model '{}' (host: {})", primary_name, primary_host);
 
-    info!("Using provider: {}", primary_name);
+    let primary_ctx = ApiContext::new(
+        config.primary,
+        config.system_prompt.clone(),
+        config.user_prompt.clone(),
+        verbose,
+    );
+    let primary_summarizer = build_client(primary_ctx)?;
 
-    // If no fallbacks are configured, return the primary summarizer directly
     if config.fallbacks.is_empty() {
         return Ok(primary_summarizer);
     }
 
-    // Build fallback summarizers and wrap in FallbackSummarizer
     let fallback_names: Vec<String> = config
         .fallbacks
         .iter()
-        .filter_map(|fb| resolve_provider_config(fb).ok())
-        .map(|(_, _, _, _, _, name)| name.to_string())
+        .map(|fb| fb.display_name())
         .collect();
-    info!("Fallback providers: {:?}", fallback_names);
+    info!("Fallback models: {:?}", fallback_names);
 
     let mut fallback_summarizers = Vec::with_capacity(config.fallbacks.len());
-    for fb_config in &config.fallbacks {
-        let (fb_name, fb_summarizer) = build_summarizer_for_provider(fb_config, &config, verbose)?;
+    for fb_model in config.fallbacks {
+        let fb_name = fb_model.display_name();
+        let fb_ctx = ApiContext::new(
+            fb_model,
+            config.system_prompt.clone(),
+            config.user_prompt.clone(),
+            verbose,
+        );
+        let fb_summarizer = build_client(fb_ctx)?;
         fallback_summarizers.push(fallback::NamedSummarizer {
             name: fb_name,
             summarizer: fb_summarizer,
         });
     }
 
-    let fallback_orchestrator = fallback::FallbackSummarizer::new(
+    let orchestrator = fallback::FallbackSummarizer::new(
         fallback::NamedSummarizer {
             name: primary_name,
             summarizer: primary_summarizer,
@@ -130,5 +77,5 @@ pub async fn get_summarizer(
         fallback_summarizers,
     );
 
-    Ok(Box::new(fallback_orchestrator))
+    Ok(Box::new(orchestrator))
 }

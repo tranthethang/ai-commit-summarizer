@@ -130,7 +130,7 @@ impl fmt::Debug for ResolvedModel {
 
 /// Validated application configuration parsed from `asum.json`.
 #[derive(Debug, Clone, PartialEq)]
-pub struct JsonConfig {
+pub struct AsumConfig {
     pub primary: ResolvedModel,
     pub fallbacks: Vec<ResolvedModel>,
     pub max_diff_length: usize,
@@ -242,7 +242,7 @@ fn resolve_reference(
 }
 
 /// Parses and validates a JSON configuration string.
-pub fn parse_and_validate_json(content: &str) -> Result<JsonConfig> {
+pub fn parse_and_validate_json(content: &str) -> Result<AsumConfig> {
     let raw: RawConfig =
         serde_json::from_str(content).context("Failed to parse JSON configuration")?;
     let mut by_slug: HashMap<&str, &RawProvider> = HashMap::with_capacity(raw.providers.len());
@@ -260,7 +260,7 @@ pub fn parse_and_validate_json(content: &str) -> Result<JsonConfig> {
         .map(|r| resolve_reference("fallback_models", r, &by_slug, &raw.defaults))
         .collect::<Result<Vec<_>>>()?;
 
-    Ok(JsonConfig {
+    Ok(AsumConfig {
         primary,
         fallbacks,
         max_diff_length: raw
