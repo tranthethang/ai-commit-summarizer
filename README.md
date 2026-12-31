@@ -2,6 +2,7 @@
 
 > A Rust CLI that writes Conventional Commits 1.0.0 messages from staged git diffs via `asum.json`.
 
+[![Crates.io](https://img.shields.io/crates/v/ai-commit-summarizer.svg)](https://crates.io/crates/ai-commit-summarizer)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Rust](https://img.shields.io/badge/language-Rust-orange.svg)](https://www.rust-lang.org/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellowgreen.svg)](https://conventionalcommits.org)
@@ -37,20 +38,29 @@ Skip `asum` if you cannot send diffs to an external API or run a local model. Sk
 
 - Git installed and initialized in your repository.
 - An API key for OpenAI, Gemini, or Claude. You can also use a `gcloud` session for Vertex AI, or a local server like Ollama.
-- Rust 1.101 or newer only if you install with Cargo or build from source.
+- Rust 1.101 or newer to install with Cargo or build from source. The pre-compiled binary does not need Rust.
 
 ### Installation
 
-Run the install script to download the latest pre-compiled binary for your OS and architecture:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/tranthethang/ai-commit-summarizer/main/bin/install.sh | bash
-```
-
-Or install from [crates.io](https://crates.io/crates/ai-commit-summarizer) with Cargo. The package is named `ai-commit-summarizer`, and the installed command is `asum`:
+Install from [crates.io](https://crates.io/crates/ai-commit-summarizer) with Cargo. The package is named `ai-commit-summarizer`, and the installed command is `asum`:
 
 ```bash
 cargo install ai-commit-summarizer --locked
+```
+
+To remove it, run:
+
+```bash
+cargo uninstall ai-commit-summarizer
+```
+
+<details>
+<summary>Install a pre-compiled binary</summary>
+
+If you do not have Rust, run the install script to download the latest binary for Linux x86_64 or macOS:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tranthethang/ai-commit-summarizer/main/bin/install.sh | bash
 ```
 
 To remove `asum` and its configuration from your system, run:
@@ -59,7 +69,7 @@ To remove `asum` and its configuration from your system, run:
 curl -fsSL https://raw.githubusercontent.com/tranthethang/ai-commit-summarizer/main/bin/uninstall.sh | bash
 ```
 
-If you installed with Cargo, run `cargo uninstall ai-commit-summarizer` instead.
+</details>
 
 <details>
 <summary>Build from source</summary>
