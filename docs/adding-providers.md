@@ -8,7 +8,7 @@ If the provider exposes an endpoint compatible with one of the three supported A
 
 ```json
 {
-  "default_model": "openrouter/anthropic/claude-sonnet-4-6",
+  "default_model": "openrouter/openai/gpt-6-luna",
   "providers": [
     {
       "slug": "openrouter",
@@ -29,6 +29,7 @@ Notes:
 - `slug` must be unique, non-empty, and contain no `/`.
 - Model references split at the first `/`, so model names containing `/` work directly.
 - Use `headers` to add or override HTTP headers and `extra_body` to deep-merge provider-specific JSON fields.
+- New compatible providers should get a guide under `docs/providers/`, not an entry in `asum.json.example`.
 - Run `asum verify` to validate the configuration.
 
 ## Option 2: Add a New API Wire Protocol (Code Change)
@@ -65,3 +66,4 @@ In `src/summarizer/api/mod.rs`:
   - `tests/config_json_test.rs` for schema validation rules.
 - Update `asum.json.example`, `README.md`, and add a guide under `docs/providers/` (avoid bare `GEMINI.md` or `CLAUDE.md` filenames).
 - Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test -- --test-threads=1`.
+- When you change starter provider defaults or live request payloads, also run `make smoke` with the relevant provider credentials set.

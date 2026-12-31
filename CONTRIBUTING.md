@@ -57,6 +57,23 @@ If you prefer to run them sequentially, or if you want to isolate environment ch
 make test-sequential
 ```
 
+### Real-API Smoke Tests
+
+To verify `asum.json.example` against live provider APIs, run:
+
+```bash
+make smoke
+```
+
+The smoke tests are `#[ignore]` tests invoked by `bin/smoke.sh`. Each provider runs only when its corresponding environment variable is set (others print `SKIP`, and a run with zero credentials exits non-zero):
+
+- `GEMINI_API_KEY` for `gemini`
+- `ASUM_SMOKE_GCP_PROJECT` for `vertex` (also requires an active `gcloud` login)
+- `OPENAI_API_KEY` for `openai`
+- `ANTHROPIC_API_KEY` for `claude`
+
+Each provider call sends a small fixed diff to a real API and incurs API cost. CI does not run `make smoke`.
+
 ## Pull Request Checklist
 
 Before submitting a pull request, please make sure you have:

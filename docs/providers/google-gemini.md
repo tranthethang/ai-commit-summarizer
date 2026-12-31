@@ -5,7 +5,7 @@ Google's Gemini API provides fast, high-quality models via the `generateContent`
 ## Requirements
 
 1. Obtain an API key from [Google AI Studio](https://aistudio.google.com/).
-2. Choose a model such as `gemini-2.5-flash`.
+2. Choose a model such as `gemini-3.5-flash-lite`.
 
 ## Configuration
 
@@ -13,13 +13,13 @@ Add a `gemini` provider to your `asum.json`:
 
 ```json
 {
-  "default_model": "gemini/gemini-2.5-flash",
+  "default_model": "gemini/gemini-3.5-flash-lite",
   "providers": [
     {
       "slug": "gemini",
       "type": "gemini",
       "api_key": "YOUR_GEMINI_API_KEY",
-      "reasoning": null
+      "reasoning": "low"
     }
   ]
 }

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Config-driven LLM provider architecture in `asum.json` supporting three wire protocols (`openai`, `gemini`, and `claude`) without hardcoded provider code.
+- Real-API smoke test suite (`tests/smoke_real_api_test.rs`), runner script (`bin/smoke.sh`), and `make smoke` target to verify `asum.json.example` against live provider endpoints.
 - Anthropic Claude Messages API support (`type: "claude"`).
 - Per-provider parameter inheritance, overrides, `null` removal, custom `headers`, and recursive `extra_body` merging.
 - Migration guide at `docs/migrating-from-toml.md` and updated `asum.json.example`.
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Timeout limits (120s) for outbound HTTP request clients to avoid infinite hangs.
 
 ### Changed
+- Refreshed `asum.json.example` to a four-provider starter (`gemini`, `vertex`, `openai`, `claude`) using `gemini/gemini-3.5-flash-lite` as default with `openai/gpt-6-luna` and `claude/claude-haiku-5-5` fallbacks, `max_output_tokens: 8192`, `reasoning: "low"`, no `temperature` or `top_p`, and the Vertex AI `global` endpoint.
 - **BREAKING**: Replaced `asum.toml` with `asum.json` and removed the `toml` dependency. Legacy `asum.toml` files now fail with an error linking to `docs/migrating-from-toml.md`.
 - **BREAKING**: Removed hardcoded provider implementations (Groq, Mistral, GitHub Models, Ollama native API, and static Vertex AI `access_token`). All providers are now configured via `providers[]` entries using `openai`, `gemini`, or `claude` API types.
 - Upgraded Minimum Supported Rust Version (MSRV) from 1.85 to 1.101.

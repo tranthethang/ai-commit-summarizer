@@ -14,7 +14,7 @@ First determine whether the provider speaks an existing wire protocol:
 - `gemini`: Google Gemini / Vertex AI (`generateContent`)
 - `claude`: Anthropic Claude Messages (`/messages`)
 
-If it speaks one of those protocols, **no Rust code is needed**. Add a provider entry to `asum.json.example`, add a setup guide under `docs/providers/`, and update the provider table in `README.md`.
+If it speaks one of those protocols, **no Rust code is needed**. Add a setup guide under `docs/providers/` and update the provider table in `README.md`. Do not add an entry to `asum.json.example` for a new compatible provider.
 
 Only write Rust code if the provider requires a new wire protocol.
 

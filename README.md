@@ -73,12 +73,12 @@ Create `~/.asum/asum.json` (or `./asum.json` in your repository root):
 
 ```json
 {
-  "default_model": "openai/gpt-5.4",
+  "default_model": "gemini/gemini-3.5-flash-lite",
   "providers": [
     {
-      "slug": "openai",
-      "type": "openai",
-      "api_key": "YOUR_OPENAI_API_KEY"
+      "slug": "gemini",
+      "type": "gemini",
+      "api_key": "YOUR_GEMINI_API_KEY"
     }
   ]
 }
@@ -152,13 +152,13 @@ asum -v
 
 | Provider | API type | Example model | Setup guide |
 | :--- | :--- | :--- | :--- |
-| Anthropic Claude | `claude` | `claude-sonnet-4-6` | [anthropic-claude.md](./docs/providers/anthropic-claude.md) |
-| Google Gemini | `gemini` | `gemini-2.5-flash` | [google-gemini.md](./docs/providers/google-gemini.md) |
-| Google Vertex AI | `gemini` (`auth: "gcloud"`) | `gemini-2.5-flash` | [vertexai.md](./docs/providers/vertexai.md), [gcloud-setup.md](./docs/gcloud-setup.md) |
+| Anthropic Claude | `claude` | `claude-haiku-5-5` | [anthropic-claude.md](./docs/providers/anthropic-claude.md) |
+| Google Gemini | `gemini` | `gemini-3.5-flash-lite` | [google-gemini.md](./docs/providers/google-gemini.md) |
+| Google Vertex AI | `gemini` (`auth: "gcloud"`) | `gemini-3.5-flash-lite` | [vertexai.md](./docs/providers/vertexai.md), [gcloud-setup.md](./docs/gcloud-setup.md) |
 | Groq | `openai` | `openai/gpt-oss-120b` | [groq.md](./docs/providers/groq.md) |
 | Mistral AI | `openai` | `mistral-small-latest` | [mistral.md](./docs/providers/mistral.md) |
 | Ollama | `openai` | `qwen2.5-coder:3b` | [ollama.md](./docs/providers/ollama.md) |
-| OpenAI | `openai` | `gpt-5.4` | [openai.md](./docs/providers/openai.md) |
+| OpenAI | `openai` | `gpt-6-luna` | [openai.md](./docs/providers/openai.md) |
 
 Add any other compatible server such as OpenRouter, DeepSeek, vLLM, or LM Studio directly in `asum.json`. See [docs/adding-providers.md](./docs/adding-providers.md).
 
@@ -171,7 +171,7 @@ Add any other compatible server such as OpenRouter, DeepSeek, vLLM, or LM Studio
 
 Logs go to `~/.asum/logs` as daily rolling `asum.log` files. Each run logs the loaded config path, active `slug/model`, and target URL host without exposing API keys.
 
-Upgrading from an older config? Read [docs/migrating-from-toml.md](./docs/migrating-from-toml.md). For a full starter file with all 7 providers, copy [asum.json.example](./asum.json.example).
+Upgrading from an older config? Read [docs/migrating-from-toml.md](./docs/migrating-from-toml.md). For a four-provider starter file (`gemini`, `vertex`, `openai`, `claude`), copy [asum.json.example](./asum.json.example).
 
 #### Schema reference
 
@@ -198,11 +198,11 @@ Upgrading from an older config? Read [docs/migrating-from-toml.md](./docs/migrat
 
 ```json
 {
-  "default_model": "gemini/gemini-2.5-flash",
-  "fallback_models": ["claude/claude-sonnet-4-6", "ollama/qwen2.5-coder:3b"],
+  "default_model": "gemini/gemini-3.5-flash-lite",
+  "fallback_models": ["openai/gpt-6-luna", "claude/claude-haiku-5-5"],
   "defaults": {
-    "max_output_tokens": 4096,
-    "temperature": 0.1
+    "max_output_tokens": 8192,
+    "reasoning": "low"
   },
   "providers": [
     {
@@ -212,21 +212,20 @@ Upgrading from an older config? Read [docs/migrating-from-toml.md](./docs/migrat
       "extra_body": {
         "generationConfig": {
           "thinkingConfig": {
-            "thinkingBudget": 1024
+            "thinkingLevel": "low"
           }
         }
       }
     },
     {
-      "slug": "claude",
-      "type": "claude",
-      "api_key": "YOUR_ANTHROPIC_API_KEY",
-      "reasoning": "low"
+      "slug": "openai",
+      "type": "openai",
+      "api_key": "YOUR_OPENAI_API_KEY"
     },
     {
-      "slug": "ollama",
-      "type": "openai",
-      "url": "http://localhost:11434/v1"
+      "slug": "claude",
+      "type": "claude",
+      "api_key": "YOUR_ANTHROPIC_API_KEY"
     }
   ]
 }
@@ -245,8 +244,8 @@ ai-commit-summarizer/
 │   └── summarizer/        Fallback orchestration and API clients (openai, gemini, claude)
 ├── tests/                 Unit and integration tests
 ├── docs/                  Provider guides, migration guide, and release automation docs
-├── bin/                   Install, uninstall, format, and coverage scripts
-└── asum.json.example      Starter config with all supported provider setups
+├── bin/                   Install, uninstall, format, coverage, and smoke scripts
+└── asum.json.example      Four-provider starter config (gemini, vertex, openai, claude)
 ```
 
 AI agents should read [AGENTS.md](./AGENTS.md) for repository rules, test layout, and file-length limits.
@@ -263,6 +262,9 @@ make release
 # Run tests (or sequentially for isolated env checks)
 make test
 make test-sequential
+
+# Run real-API smoke tests for providers with credentials set (not run in CI)
+make smoke
 
 # Run cargo fmt and cargo clippy
 make format
