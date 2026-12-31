@@ -1,12 +1,17 @@
 use crate::summarizer::AIConfig;
 use std::time::Duration;
 
-/// Creates a new HTTP client with a 120-second timeout.
-pub fn build_http_client() -> reqwest::Client {
+/// Creates a new HTTP client with a 120-second timeout, returning an error on failure.
+pub fn try_build_http_client() -> anyhow::Result<reqwest::Client> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(120))
         .build()
-        .expect("Failed to build HTTP client")
+        .map_err(|e| anyhow::anyhow!("Failed to build HTTP client: {e}"))
+}
+
+/// Creates a new HTTP client with a 120-second timeout.
+pub fn build_http_client() -> reqwest::Client {
+    try_build_http_client().expect("Failed to build HTTP client")
 }
 
 /// Injects the git diff into the provided prompt template.

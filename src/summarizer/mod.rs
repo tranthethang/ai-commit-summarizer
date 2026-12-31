@@ -3,6 +3,7 @@
 //! This module defines the summarization interface and factory logic
 //! for various AI providers like Gemini and Ollama.
 
+pub mod api;
 pub mod fallback;
 pub mod gemini;
 pub mod github;
