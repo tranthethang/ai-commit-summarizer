@@ -1,20 +1,63 @@
 name: Release
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
+    inputs:
+      major:
+        description: "Raise X and set Z to 0"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_TERM_COLOR: always
 
 jobs:
+  version:
+    name: Compute version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Refuse unless main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Release runs on refs/heads/main. Current ref is ${GITHUB_REF}." >&2
+          exit 1
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute the next version
+        id: version
+        env:
+          MAJOR: ${{ inputs.major }}
+        run: |
+          set -euo pipefail
+          if [ "$MAJOR" = "true" ]; then
+            version="$(./bin/next-version.sh --major)"
+          else
+            version="$(./bin/next-version.sh)"
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
   ci:
+    needs: version
     uses: ./.github/workflows/ci.yml
 
   build:
     name: Build ${{ matrix.target }}
-    needs: ci
+    needs: [version, ci]
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -39,64 +82,102 @@ jobs:
         if: matrix.target == 'x86_64-unknown-linux-musl'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
-      - name: Build binary
-        run: cargo build --release --target ${{ matrix.target }}
+      - name: Set the package version
+        run: ./bin/set-version.sh "${{ needs.version.outputs.version }}"
 
-      - name: Prepare asset
-        id: package
-        shell: bash
-        run: |
-          mkdir -p package
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then
-            cp target/${{ matrix.target }}/release/asum.exe package/
-          else
-            cp target/${{ matrix.target }}/release/asum package/
-          fi
-          
-          cd package
-          tar -czf ../asum-${{ matrix.target }}.tar.gz *
-          cd ..
-          
-          echo "artifact=asum-${{ matrix.target }}.tar.gz" >> $GITHUB_OUTPUT
+      - name: Build binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Package binary
+        run: tar -czf "asum-${{ matrix.target }}.tar.gz" -C "target/${{ matrix.target }}/release" asum
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: asum-${{ matrix.target }}
-          path: ${{ steps.package.outputs.artifact }}
+          path: asum-${{ matrix.target }}.tar.gz
+          if-no-files-found: error
           retention-days: 1
 
-  release:
-    name: Publish Release
-    needs: build
+  publish:
+    name: Publish to crates.io
+    needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Download the Linux binary
+        uses: actions/download-artifact@v4
+        with:
+          name: asum-x86_64-unknown-linux-musl
+          path: ${{ runner.temp }}/smoke
+
+      # A published version cannot be replaced, so check the binary and the
+      # package before the tag and the upload.
+      - name: Smoke the Linux binary
+        run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/smoke/asum-x86_64-unknown-linux-musl.tar.gz" -C "$RUNNER_TEMP/smoke"
+          test "$("$RUNNER_TEMP/smoke/asum" --version)" = "asum ${VERSION}"
+
+      - name: Set the package version
+        run: ./bin/set-version.sh "$VERSION"
+
+      # `--allow-dirty` is needed because the version is set but not committed.
+      - name: Verify the package
+        run: cargo publish --dry-run --locked --allow-dirty
+
+      - name: Push the tag
+        run: |
+          set -euo pipefail
+          git tag "v${VERSION}"
+          git push origin "v${VERSION}"
+
+      - name: Authenticate with crates.io
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish the crate
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked --allow-dirty
+
+  release:
+    name: Smoke the crate and create the GitHub Release
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install the published crate and check its version
+        run: |
+          set -euo pipefail
+          cargo install ai-commit-summarizer --version "=${VERSION}" --locked --root "$RUNNER_TEMP/asum"
+          test "$("$RUNNER_TEMP/asum/bin/asum" --version)" = "asum ${VERSION}"
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
-          path: artifacts
+          path: release-assets
+          merge-multiple: true
 
-      - name: Prepare Release Assets
-        run: |
-          mkdir -p release-assets
-          find artifacts -name "*.tar.gz" -exec mv {} release-assets/ \;
-
-      - name: Delete existing 'latest' tag and release
+      # The install script reads the newest GitHub Release, so create it only
+      # after the smoke passes.
+      - name: Create the GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release delete latest --cleanup-tag -y || true
-
-      - name: Create new 'latest' release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: "Latest Release"
-          tag_name: "latest"
-          files: release-assets/*
-          prerelease: true
-          make_latest: true
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${VERSION}" release-assets/*.tar.gz --repo "${{ github.repository }}" --generate-notes --latest

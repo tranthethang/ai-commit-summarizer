@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Timeout limits (120s) for outbound HTTP request clients to avoid infinite hangs.
 
 ### Changed
+- Releases now use `X.M.Z` versions and start manually from the Release workflow, which publishes to crates.io and GitHub Releases. The rolling `latest` tag is no longer updated.
 - Refreshed `asum.json.example` to a four-provider starter (`gemini`, `vertex`, `openai`, `claude`) using `gemini/gemini-3.5-flash-lite` as default with `openai/gpt-6-luna` and `claude/claude-haiku-5-5` fallbacks, `max_output_tokens: 8192`, `reasoning: "low"`, no `temperature` or `top_p`, and the Vertex AI `global` endpoint.
 - **BREAKING**: Replaced `asum.toml` with `asum.json` and removed the `toml` dependency. Legacy `asum.toml` files now fail with an error linking to `docs/migrating-from-toml.md`.
 - **BREAKING**: Removed hardcoded provider implementations (Groq, Mistral, GitHub Models, Ollama native API, and static Vertex AI `access_token`). All providers are now configured via `providers[]` entries using `openai`, `gemini`, or `claude` API types.
