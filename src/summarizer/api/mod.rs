@@ -1,8 +1,11 @@
 //! Shared HTTP transport, retry, header, and JSON merge utilities for API clients.
 
+pub mod claude;
+pub mod gemini;
 pub mod openai;
 
-use crate::config::schema::ResolvedModel;
+use crate::config::schema::{ApiType, ResolvedModel};
+use crate::summarizer::Summarizer;
 use crate::summarizer::helpers::{check_response_status, log_verbose_response};
 use anyhow::{Context, Result, bail};
 use reqwest::StatusCode;
@@ -170,5 +173,14 @@ pub async fn post_json(
             log_verbose_response(&text);
         }
         return Ok(text);
+    }
+}
+
+/// Builds the concrete `Summarizer` client for `ctx.model.api_type`.
+pub fn build_client(ctx: ApiContext) -> Result<Box<dyn Summarizer>> {
+    match ctx.model.api_type {
+        ApiType::OpenAi => Ok(Box::new(openai::OpenAiClient::new(ctx)?)),
+        ApiType::Gemini => Ok(Box::new(gemini::GeminiClient::new(ctx)?)),
+        ApiType::Claude => Ok(Box::new(claude::ClaudeClient::new(ctx)?)),
     }
 }
