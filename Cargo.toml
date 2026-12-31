@@ -1,8 +1,29 @@
 [package]
-name = "asum"
+name = "ai-commit-summarizer"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.101"
+description = "CLI that generates commit messages from staged changes using AI"
+license = "MIT"
+repository = "https://github.com/tranthethang/ai-commit-summarizer"
+readme = "README.md"
+keywords = ["git", "commit", "ai", "llm", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+include = [
+    "/src/**",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/asum.json.example",
+]
+
+# The package name differs from the binary because `asum` is taken on crates.io.
+[lib]
+name = "asum"
+
+[[bin]]
+name = "asum"
+path = "src/main.rs"
 
 [dependencies]
 tokio = { version = "1", features = ["full"] }

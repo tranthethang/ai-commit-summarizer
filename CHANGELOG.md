@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- crates.io package metadata. The package is named `ai-commit-summarizer`; the binary and library names remain `asum`.
 - Config-driven LLM provider architecture in `asum.json` supporting three wire protocols (`openai`, `gemini`, and `claude`) without hardcoded provider code.
 - Real-API smoke test suite (`tests/smoke_real_api_test.rs`), runner script (`bin/smoke.sh`), and `make smoke` target to verify `asum.json.example` against live provider endpoints.
 - Anthropic Claude Messages API support (`type: "claude"`).
