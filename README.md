@@ -6,15 +6,14 @@
 [![Rust](https://img.shields.io/badge/language-Rust-orange.svg)](https://www.rust-lang.org/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellowgreen.svg)](https://conventionalcommits.org)
 
-**asum** is a lightweight, blazing-fast CLI tool written in Rust that automatically generates professional git commit messages using AI models. It helps developers maintain a clean, consistent, and meaningful commit history effortlessly by adhering to the **Conventional Commits 1.0.0** specification.
+**asum** is a lightweight, fast CLI tool written in Rust that automatically generates professional git commit messages using AI models. It adheres to the **Conventional Commits 1.0.0** specification and works with any LLM endpoint that speaks the `openai`, `gemini`, or `claude` API protocol through `asum.json`.
 
 ---
 
 ## Quick Start: Installation & Uninstallation
 
-Get up and running in seconds. No complex setup or compilation required.
-
 ### One-Command Install
+
 Detects your OS and architecture, downloads the latest pre-compiled binary, and adds it to your path automatically:
 
 ```bash
@@ -22,7 +21,8 @@ curl -fsSL https://raw.githubusercontent.com/tranthethang/ai-commit-summarizer/m
 ```
 
 ### One-Command Uninstall
-Completely removes `asum` and its configurations from your system:
+
+Removes `asum` and its configurations from your system:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tranthethang/ai-commit-summarizer/main/bin/uninstall.sh | bash
@@ -31,7 +31,8 @@ curl -fsSL https://raw.githubusercontent.com/tranthethang/ai-commit-summarizer/m
 <details>
 <summary>Build from Source (Alternative)</summary>
 
-If you prefer building from source using Rust:
+If you prefer building from source using Rust (MSRV 1.101):
+
 ```bash
 git clone https://github.com/tranthethang/ai-commit-summarizer.git
 cd ai-commit-summarizer
@@ -44,35 +45,38 @@ sudo cp target/release/asum /usr/local/bin/
 
 ## Features
 
-- **Strict Conventional Commits**: Generates standardized headers matching `<type>(<scope>): <description>` and detailed bodies.
-- **Multi-Provider Support**: Integrate with Google Gemini, OpenAI, Google Vertex AI, Ollama, Groq, Mistral AI, or GitHub Models.
-- **Intelligent File List Fallback**: If you stage changes that are not source code (e.g. assets, lock files, binary files, or ignored extensions), `asum` automatically falls back to summarizing based on the list of staged filenames so you never get empty diff errors.
-- **Diff Reduction & Tree View**: Formats staged files as a clean directory tree and supports advanced diff reduction/truncation modes (by file or by hunk) to keep large diffs within AI model context limits.
-- **Context-Aware System Prompts**: Employs Few-Shot Prompting and precise system instructions to guarantee high-quality, concise, and structured commit proposals.
-- **Smart Diff Filtering**: Focuses only on relevant source code files, ignoring noise like lock files, large generated assets, or binaries.
-- **Clipboard Integration**: Copies a shell-safe (POSIX single-quoted) message to your clipboard for pasting after `git commit -m `, or use `-f` / `--force` to confirm and commit directly.
+- **Strict Conventional Commits**: Generates standardized headers matching `<type>(<scope>): <description>` and concise bullet-point bodies.
+- **Config-Driven Multi-Provider Support**: Connect to OpenAI, Anthropic Claude, Google Gemini, Google Vertex AI, Groq, Mistral AI, GitHub Models, Ollama, or any custom compatible endpoint from `asum.json` without code changes.
+- **Cross-Provider Model Fallback**: Specify an ordered `fallback_models` list across any combination of providers and API types.
+- **Intelligent File List Fallback**: When staged changes contain no tracked source files (assets, binaries, or excluded files), `asum` falls back to summarizing the staged file list.
+- **Diff Reduction & Tree View**: Prepends a directory tree of staged files and supports `file` or `hunk` reduction modes to stay within context limits.
+- **Secret-Safe Diff Filtering**: Always excludes lock files, minified scripts, and local `asum` config files at any directory depth from the diff sent to models.
+- **Clipboard & Direct Commit Integration**: Copies a POSIX single-quoted message to the clipboard for pasting after `git commit -m `, or use `-f` / `--force` to confirm and commit directly.
 
 ---
 
-## Supported Providers
+## Supported Providers & API Types
 
-**asum** supports a wide range of cloud and local AI backends. Click a provider for its dedicated configuration details:
+`asum` supports three wire protocols (`openai`, `gemini`, and `claude`), which cover both hosted APIs and local servers. Click a provider for a ready-to-use `asum.json` snippet:
 
-| Provider | Default Model | Configuration Guide | Use Case | Free Tier |
-| :--- | :--- | :--- | :--- | :--- |
-| **GitHub Models** | `gpt-4o-mini` | [GitHub Models Setup Guide](./docs/providers/github.md) | Access to 40+ models via GitHub PAT authentication. | Yes |
-| **Google Gemini** | `gemini-flash-latest` | [Gemini Setup Guide](./docs/providers/gemini.md) | High quality, low latency, free/pay-as-you-go. | Yes |
-| **Google Vertex AI** | `gemini-flash-latest` | [Vertex AI Setup Guide](./docs/providers/vertexai.md) &middot; [gcloud Install Guide](./docs/gcloud-setup.md) | Enterprise environments, auto-authenticates via `gcloud`. | No |
-| **Groq** | `llama-3.3-70b-versatile` | [Groq Setup Guide](./docs/providers/groq.md) | Blazing-fast LPU inference for open models. | Yes |
-| **Mistral AI** | `mistral-small-latest` | [Mistral AI Setup Guide](./docs/providers/mistral.md) | Powerful open-weights and commercial French LLMs. | No |
-| **Ollama** | `qwen2.5-coder:3b` | [Ollama Setup Guide](./docs/providers/ollama.md) | 100% Local, private, and offline execution. | Yes |
-| **OpenAI** | `gpt-5.1-mini` | [OpenAI Setup Guide](./docs/providers/openai.md) | Industry standard, OpenAI-compatible APIs (LM Studio, vLLM). | No |
+| Provider | API Type | Example Model | Setup Guide |
+| :--- | :--- | :--- | :--- |
+| **Anthropic Claude** | `claude` | `claude-sonnet-4-6` | [Anthropic Claude Setup Guide](./docs/providers/anthropic-claude.md) |
+| **GitHub Models** | `openai` | `openai/gpt-4o-mini` | [GitHub Models Setup Guide](./docs/providers/github.md) |
+| **Google Gemini** | `gemini` | `gemini-2.5-flash` | [Google Gemini Setup Guide](./docs/providers/google-gemini.md) |
+| **Google Vertex AI** | `gemini` (`auth: "gcloud"`) | `gemini-2.5-flash` | [Vertex AI Setup Guide](./docs/providers/vertexai.md) &middot; [gcloud Setup Guide](./docs/gcloud-setup.md) |
+| **Groq** | `openai` | `llama-3.3-70b-versatile` | [Groq Setup Guide](./docs/providers/groq.md) |
+| **Mistral AI** | `openai` | `mistral-small-latest` | [Mistral AI Setup Guide](./docs/providers/mistral.md) |
+| **Ollama** | `openai` | `qwen2.5-coder:3b` | [Ollama Setup Guide](./docs/providers/ollama.md) |
+| **OpenAI** | `openai` | `gpt-5.4` | [OpenAI Setup Guide](./docs/providers/openai.md) |
+
+Any other OpenAI-, Gemini-, or Claude-compatible endpoint (such as OpenRouter, DeepSeek, vLLM, or LM Studio) can be added directly in `asum.json`. See [Adding a New AI Provider](./docs/adding-providers.md).
 
 ---
 
 ## Usage
 
-Simply stage your changes and run `asum` in your terminal:
+Stage your changes and run `asum`:
 
 ```bash
 # 1. Stage your changes
@@ -88,102 +92,131 @@ git commit -m
 
 ![Usage](./screenshot.png)
 
-`asum` prints the raw suggested commit message and copies a **POSIX single-quoted** form to the clipboard so special characters (`'`, `"`, `$`, backticks, `!`, newlines) do not break the shell when you paste after `git commit -m `.
-
-To generate and commit in one step (after a confirm prompt):
+To generate and commit in one step (after a confirmation prompt):
 
 ```bash
 asum -f
 # or: asum --force
-# Prompt: Commit with this message? [Y/n]
-# Enter or y confirms; n aborts. Does not copy to the clipboard.
 ```
 
 ### CLI Options
 
-The `asum` command supports the following options:
-
-- `asum` — Run the default summarization flow (print message; copy shell-safe form to clipboard).
-- `asum -f` or `asum --force` — After generating the message, ask for confirmation and run `git commit` with the full message (asum flag; not related to git `--force`). Does not copy to the clipboard.
-- `asum -v` or `asum --verbose` — Run with verbose logging. This will print the full diff/prompt sent to the AI, and the full JSON response received from the AI, which is useful for debugging.
-- `asum verify` — Verify your `asum.toml` configuration syntax and structure.
-- `asum --help` — Print help information.
-- `asum --version` — Print version information.
+- `asum` - Run the default summarization flow (print message and copy shell-safe form to clipboard).
+- `asum -f` / `asum --force` - Prompt for confirmation and run `git commit` with the generated message (does not copy to clipboard).
+- `asum -v` / `asum --verbose` - Print the full prompts and raw JSON response from the API.
+- `asum verify` - Validate your `asum.json` syntax, schema, and provider references.
+- `asum --help` - Print help information.
+- `asum --version` - Print version information.
 
 ---
 
 ## Configuration
 
-**asum** loads its configuration from a file named `asum.toml`. It searches for this file in the following order:
-1. **Local**: The current working directory (useful for project-specific models/settings).
-2. **Global**: Your user home directory at `~/.asum/asum.toml`.
+`asum` loads configuration from `asum.json`, searching in order:
 
-### Example `asum.toml`
+1. **Local**: `./asum.json` in the current working directory.
+2. **Global**: `~/.asum/asum.json` in your home directory.
 
-Customize the AI settings, active provider, and parameters. For a full template with all supported providers and advanced parameters, see [asum.toml.example](./asum.toml.example).
+Upgrading from an older TOML config? See [Migrating from TOML to JSON](./docs/migrating-from-toml.md).
+For a full template with all providers, see [asum.json.example](./asum.json.example).
 
-Here is a minimal configuration using Google Gemini:
+### Minimal `asum.json`
 
-```toml
-[general]
-active_provider = "gemini"
-max_diff_length = 36000
+```json
+{
+  "default_model": "openai/gpt-5.4",
+  "providers": [
+    {
+      "slug": "openai",
+      "type": "openai",
+      "api_key": "YOUR_OPENAI_API_KEY"
+    }
+  ]
+}
+```
 
-[gemini]
-api_key = "YOUR_GEMINI_API_KEY"
-model = "gemini-flash-latest"
+### Configuration Reference
+
+Because JSON does not allow comments, here is the full schema reference. Unknown keys are rejected by `asum`.
+
+| Key | Required | Description |
+| :--- | :--- | :--- |
+| `default_model` | Yes | Primary model in `"slug/model"` format. Splits at the first `/` so model IDs containing `/` (for example, `groq/openai/gpt-oss-120b`) work. |
+| `fallback_models` | No | Ordered list of `"slug/model"` strings tried sequentially when the primary model fails. |
+| `defaults` | No | Default generation parameters inherited by all providers: `max_output_tokens`, `reasoning`, `temperature`, `top_p`. |
+| `providers` | Yes | Array of provider definitions. |
+| `providers[].slug` | Yes | Unique non-empty identifier without `/`, referenced by `default_model` and `fallback_models`. |
+| `providers[].type` | Yes | API wire protocol: `"openai"`, `"gemini"`, or `"claude"`. |
+| `providers[].url` | No | Base URL override. Defaults to `https://api.openai.com/v1`, `https://generativelanguage.googleapis.com/v1beta`, or `https://api.anthropic.com/v1`. |
+| `providers[].api_key` | Conditional | Required for referenced providers, except when `auth` is `"gcloud"` or `type` is `"openai"` with a custom `url` (such as Ollama). |
+| `providers[].auth` | No | Set to `"gcloud"` for Google Vertex AI (`type: "gemini"` with explicit `url`). Runs `gcloud auth print-access-token` lazily on request. |
+| `providers[].headers` | No | Map of extra HTTP headers. Applied last so they can override default headers. |
+| `providers[].extra_body` | No | JSON object deeply merged last into the request body. |
+| `providers[].max_output_tokens`, `reasoning`, `temperature`, `top_p` | No | Per-provider overrides. Omit to inherit from `defaults`; set to `null` to omit the parameter from requests (note: `max_output_tokens: null` is invalid for `claude`, which defaults to `8192`). |
+| `diff` | No | Diff settings: `max_length` (default `36000`), `extensions` (default common code/config globs), `tree_view` (default `true`), `reduction_mode` (`"file"` or `"hunk"`, default `"file"`), `max_hunks_per_file` (default `3`). |
+| `prompts` | No | Custom prompt templates: `system` and `user` (must contain `{{diff}}`). |
+
+### Provider Fallback and `extra_body` Example
+
+```json
+{
+  "default_model": "gemini/gemini-2.5-flash",
+  "fallback_models": [
+    "claude/claude-sonnet-4-6",
+    "ollama/qwen2.5-coder:3b"
+  ],
+  "defaults": {
+    "max_output_tokens": 4096,
+    "temperature": 0.1
+  },
+  "providers": [
+    {
+      "slug": "gemini",
+      "type": "gemini",
+      "api_key": "YOUR_GEMINI_API_KEY",
+      "extra_body": {
+        "generationConfig": {
+          "thinkingConfig": {
+            "thinkingBudget": 1024
+          }
+        }
+      }
+    },
+    {
+      "slug": "claude",
+      "type": "claude",
+      "api_key": "YOUR_ANTHROPIC_API_KEY",
+      "reasoning": "low"
+    },
+    {
+      "slug": "ollama",
+      "type": "openai",
+      "url": "http://localhost:11434/v1"
+    }
+  ]
+}
 ```
 
 ### Config Verification
 
-Verify the syntax and completeness of your `asum.toml` by running:
+Validate your configuration before running `asum`:
 
 ```bash
 asum verify
 ```
-
-### Provider Fallback
-
-If the active provider fails (rate limit, timeout, API errors, etc.), **asum** can automatically retry with alternative providers. Add a `fallbacks` list to your `[general]` section:
-
-```toml
-[general]
-active_provider = "openai"
-fallbacks = ["github", "mistral", "groq"]
-max_diff_length = 36000
-
-# Configure each fallback provider below
-[openai]
-api_key = "sk-..."
-model = "gpt-5.1-mini"
-
-[github]
-api_key = "ghp_..."
-model = "gpt-4o-mini"
-
-[mistral]
-api_key = "..."
-model = "mistral-small-latest"
-
-[groq]
-api_key = "gsk_..."
-model = "llama-3.3-70b-versatile"
-```
-
-The retry order follows the `fallbacks` list exactly. The maximum number of retries equals the number of providers in the list.
 
 ---
 
 ## Testing & Coverage
 
 ### Running Tests
-To run the automated Rust tests:
+
 ```bash
 make test
 ```
 
 ### Coverage Report
-Generate a detailed HTML coverage report using `grcov`:
+
 ```bash
 # Prerequisites
 cargo install grcov
@@ -192,10 +225,11 @@ rustup component add llvm-tools-preview
 # Run the coverage generator
 make coverage
 ```
-The resulting HTML report will be generated at `./coverage/index.html`.
+
+The HTML report is generated at `./coverage/index.html`.
 
 ---
 
 ## CI/CD and Automation
 
-For details on how pre-compiled binaries are built and released via GitHub Actions, see the [Automation and Releases Documentation](./docs/automation-and-releases.md).
+For details on how pre-compiled binaries are built and released via GitHub Actions, see [Automation and Releases Documentation](./docs/automation-and-releases.md).

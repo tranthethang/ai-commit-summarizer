@@ -1,48 +1,46 @@
 # Google Vertex AI Provider
 
-Google Cloud Vertex AI is an enterprise platform for building machine learning applications. It allows you to use Gemini models securely within your GCP organization.
+Google Cloud Vertex AI runs Gemini models inside your GCP project using `type: "gemini"` and `auth: "gcloud"`.
 
 ## Requirements
 
-1. A Google Cloud Platform (GCP) Project with the **Vertex AI API** enabled.
-2. The `gcloud` CLI tool installed and authenticated (see the [gcloud Setup Guide](../gcloud-setup.md)).
+1. A Google Cloud Platform (GCP) project with the **Vertex AI API** enabled.
+2. The `gcloud` CLI installed and authenticated (see the [gcloud Setup Guide](../gcloud-setup.md)).
 
 ## Configuration
 
-Update your `asum.toml` file to use Vertex AI:
+Put your GCP project ID and location directly in the base `url`. `asum` appends `/models/{model}:generateContent` and runs `gcloud auth print-access-token` lazily when making a request.
 
-```toml
-[general]
-active_provider = "vertexai"
+### Regional Endpoint
 
-[vertexai]
-project_id = "your-gcp-project-id"
-location = "us-central1"
-model = "gemini-1.5-flash"
+```json
+{
+  "default_model": "vertex/gemini-2.5-flash",
+  "providers": [
+    {
+      "slug": "vertex",
+      "type": "gemini",
+      "auth": "gcloud",
+      "url": "https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR_GCP_PROJECT_ID/locations/us-central1/publishers/google",
+      "reasoning": null
+    }
+  ]
+}
 ```
 
-### Authentication
+### Global Endpoint
 
-By default, if you do not provide an `access_token` in the config, `asum` will automatically run `gcloud auth print-access-token` behind the scenes to authenticate the request.
-
-If you are running `asum` in an environment without `gcloud` (like a CI/CD pipeline), you can explicitly provide a static token:
-
-```toml
-[vertexai]
-project_id = "your-gcp-project-id"
-location = "us-central1"
-model = "gemini-1.5-flash"
-access_token = "ya29..."
+```json
+{
+  "slug": "vertex",
+  "type": "gemini",
+  "auth": "gcloud",
+  "url": "https://aiplatform.googleapis.com/v1/projects/YOUR_GCP_PROJECT_ID/locations/global/publishers/google",
+  "reasoning": null
+}
 ```
 
-## Custom URL
+## Notes
 
-If you need to route requests through an enterprise gateway, you can override the default Vertex AI URL:
-
-```toml
-[vertexai]
-project_id = "your-gcp-project-id"
-location = "us-central1"
-model = "gemini-1.5-flash"
-url = "https://your-custom-proxy.com/v1/projects/...:generateContent"
-```
+- `auth: "gcloud"` requires `type: "gemini"` and an explicit `url`.
+- Static `access_token` values are not supported; authenticate via `gcloud`.

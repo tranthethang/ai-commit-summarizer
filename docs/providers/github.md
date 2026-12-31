@@ -1,32 +1,33 @@
 # GitHub Models Provider
 
-GitHub Models offers access to a variety of large language models, including GPT-4o mini, Meta Llama, and others directly via the GitHub API.
+GitHub Models exposes an OpenAI-compatible inference endpoint (`type: "openai"`) authenticated with a GitHub Personal Access Token (PAT).
 
 ## Requirements
 
-1. Obtain a GitHub Personal Access Token (PAT) with `models` access scope from [GitHub Developer Settings](https://github.com/settings/tokens).
-2. Choose a model. We recommend `gpt-4o-mini` or other lightweight chat models for commit message generation.
+1. Create a GitHub PAT with `models:read` permission in [GitHub Developer Settings](https://github.com/settings/tokens).
+2. Choose a model such as `openai/gpt-4o-mini`.
 
 ## Configuration
 
-Update your `asum.toml` file to use GitHub Models:
+Add a `github` provider to your `asum.json`. Note that `asum` splits `default_model` at the first `/`, so `github/openai/gpt-4o-mini` resolves to slug `github` and model `openai/gpt-4o-mini`.
 
-```toml
-[general]
-active_provider = "github"
-
-[github]
-api_key = "your-github-pat"
-model = "gpt-4o-mini"
+```json
+{
+  "default_model": "github/openai/gpt-4o-mini",
+  "providers": [
+    {
+      "slug": "github",
+      "type": "openai",
+      "url": "https://models.github.ai/inference",
+      "api_key": "YOUR_GITHUB_PAT",
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      "reasoning": null
+    }
+  ]
+}
 ```
 
-## Custom URL
-
-If you need to route your requests through an enterprise proxy or use a custom endpoint, you can optionally provide a `url` field:
-
-```toml
-[github]
-api_key = "your-github-pat"
-model = "gpt-4o-mini"
-url = "https://models.github.ai/inference/chat/completions"
-```
+`asum` appends `/chat/completions` to `url` automatically.

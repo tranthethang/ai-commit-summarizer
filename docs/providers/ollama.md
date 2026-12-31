@@ -1,30 +1,32 @@
 # Ollama Provider
 
-Ollama allows you to run large language models locally. This is a great option if you want to keep your code private and avoid sending data to external APIs.
+Ollama runs large language models locally and exposes an OpenAI-compatible API at `http://localhost:11434/v1` (`type: "openai"`).
 
 ## Requirements
 
 1. Install [Ollama](https://ollama.com/).
-2. Pull a model. We recommend `qwen2.5-coder:3b` for fast and accurate code summarization.
+2. Pull a model such as `qwen2.5-coder:3b`:
    ```bash
    ollama pull qwen2.5-coder:3b
    ```
-3. Ensure the Ollama server is running (usually it runs automatically in the background after installation).
+3. Ensure the Ollama server is running.
 
 ## Configuration
 
-Update your `asum.toml` file to use Ollama:
+Add an `ollama` provider to your `asum.json`. Because `type` is `"openai"` with a custom `url`, no `api_key` is required:
 
-```toml
-[general]
-active_provider = "ollama"
-
-[ollama]
-# The name of the model you pulled
-model = "qwen2.5-coder:3b"
-# The API endpoint for Ollama
-url = "http://localhost:11434/api/chat"
+```json
+{
+  "default_model": "ollama/qwen2.5-coder:3b",
+  "providers": [
+    {
+      "slug": "ollama",
+      "type": "openai",
+      "url": "http://localhost:11434/v1",
+      "reasoning": null
+    }
+  ]
+}
 ```
 
-## Custom URL
-If your Ollama instance is hosted on another machine, or behind a reverse proxy, you can modify the `url` field to point to your custom endpoint.
+`asum` appends `/chat/completions` to `url` automatically.

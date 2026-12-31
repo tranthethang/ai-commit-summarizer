@@ -334,3 +334,12 @@ fn test_debug_output_redacts_api_key_and_headers() {
     assert!(!debug_str.contains("header-secret-value"));
     assert!(debug_str.contains("[REDACTED]"));
 }
+
+#[test]
+fn test_asum_json_example_loads_without_error() {
+    let example_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("asum.json.example");
+    let cfg = asum::config::AsumConfig::load_from_path(&example_path)
+        .expect("asum.json.example should be a valid configuration");
+    assert_eq!(cfg.primary.slug, "openai");
+    assert_eq!(cfg.fallbacks.len(), 2);
+}
