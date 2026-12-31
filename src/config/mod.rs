@@ -4,6 +4,7 @@
 //! local (`./asum.json`) or global (`~/.asum/asum.json`) JSON files.
 
 pub mod defaults;
+mod raw;
 pub mod schema;
 
 use anyhow::{Context, Result, anyhow, bail};

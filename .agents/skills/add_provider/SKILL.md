@@ -21,7 +21,7 @@ Only write Rust code if the provider requires a new wire protocol.
 ## Workflow for a New API Wire Protocol
 
 1. **Research the Protocol**: Identify the base URL, appended path, auth headers, request body schema, response parsing, truncation/refusal fields, and HTTP 429 retry behavior.
-2. **Follow [adding-providers.md](file:///Users/thangtt/Documents/Github/ai-commit-summarizer/docs/adding-providers.md)**:
+2. **Follow [adding-providers.md](../../../docs/adding-providers.md)**:
    - Extend `ApiType` in `src/config/mod.rs` and validation in `src/config/schema.rs`.
    - Implement the client in `src/summarizer/api/<protocol>.rs` reusing `ApiContext`, `join_url`, `deep_merge`, `build_headers`, and `post_json`.
    - Register the client in `build_client` in `src/summarizer/api/mod.rs`.

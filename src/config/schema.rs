@@ -1,83 +1,14 @@
 //! JSON configuration schema, parameter merging, and validation for `asum.json`.
 
+use crate::config::raw::{RawConfig, RawDefaults, RawProvider};
 use crate::config::{DiffReductionMode, defaults};
 use anyhow::{Context, Result, anyhow, bail};
-use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 
 pub use crate::config::{
     ApiType, AuthMode, MIGRATION_GUIDE_URL, load_json, load_json_from_path, load_json_with_search,
 };
-
-fn deserialize_nullable<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
-    deserializer: D,
-) -> std::result::Result<Option<Option<T>>, D::Error> {
-    Ok(Some(Option::<T>::deserialize(deserializer)?))
-}
-
-#[derive(Debug, Default, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawDefaults {
-    max_output_tokens: Option<u32>,
-    reasoning: Option<String>,
-    temperature: Option<f64>,
-    top_p: Option<f64>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawProvider {
-    slug: String,
-    #[serde(rename = "type")]
-    api_type: ApiType,
-    url: Option<String>,
-    api_key: Option<String>,
-    auth: Option<AuthMode>,
-    #[serde(default)]
-    headers: BTreeMap<String, String>,
-    extra_body: Option<serde_json::Value>,
-    #[serde(default, deserialize_with = "deserialize_nullable")]
-    max_output_tokens: Option<Option<u32>>,
-    #[serde(default, deserialize_with = "deserialize_nullable")]
-    reasoning: Option<Option<String>>,
-    #[serde(default, deserialize_with = "deserialize_nullable")]
-    temperature: Option<Option<f64>>,
-    #[serde(default, deserialize_with = "deserialize_nullable")]
-    top_p: Option<Option<f64>>,
-}
-
-#[derive(Debug, Default, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawDiff {
-    max_length: Option<usize>,
-    extensions: Option<Vec<String>>,
-    tree_view: Option<bool>,
-    reduction_mode: Option<DiffReductionMode>,
-    max_hunks_per_file: Option<usize>,
-}
-
-#[derive(Debug, Default, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawPrompts {
-    system: Option<String>,
-    user: Option<String>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawConfig {
-    default_model: String,
-    #[serde(default)]
-    fallback_models: Vec<String>,
-    #[serde(default)]
-    defaults: RawDefaults,
-    providers: Vec<RawProvider>,
-    #[serde(default)]
-    diff: RawDiff,
-    #[serde(default)]
-    prompts: RawPrompts,
-}
 
 /// A resolved model configuration ready for an API client.
 #[derive(Clone, PartialEq)]
