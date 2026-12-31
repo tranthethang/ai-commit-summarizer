@@ -1,6 +1,6 @@
 # asum (AI Commit Summarizer)
 
-![AI Commit Summarizer](assets/repo.png)
+![AI Commit Summarizer](assets/screenshot.jpg)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Rust](https://img.shields.io/badge/language-Rust-orange.svg)](https://www.rust-lang.org/)
@@ -39,6 +39,7 @@ cd ai-commit-summarizer
 make release
 sudo cp target/release/asum /usr/local/bin/
 ```
+
 </details>
 
 ---
@@ -59,15 +60,15 @@ sudo cp target/release/asum /usr/local/bin/
 
 `asum` supports three wire protocols (`openai`, `gemini`, and `claude`), which cover both hosted APIs and local servers. Click a provider for a ready-to-use `asum.json` snippet:
 
-| Provider | API Type | Example Model | Setup Guide |
-| :--- | :--- | :--- | :--- |
-| **Anthropic Claude** | `claude` | `claude-sonnet-4-6` | [Anthropic Claude Setup Guide](./docs/providers/anthropic-claude.md) |
-| **Google Gemini** | `gemini` | `gemini-2.5-flash` | [Google Gemini Setup Guide](./docs/providers/google-gemini.md) |
-| **Google Vertex AI** | `gemini` (`auth: "gcloud"`) | `gemini-2.5-flash` | [Vertex AI Setup Guide](./docs/providers/vertexai.md) &middot; [gcloud Setup Guide](./docs/gcloud-setup.md) |
-| **Groq** | `openai` | `openai/gpt-oss-120b` | [Groq Setup Guide](./docs/providers/groq.md) |
-| **Mistral AI** | `openai` | `mistral-small-latest` | [Mistral AI Setup Guide](./docs/providers/mistral.md) |
-| **Ollama** | `openai` | `qwen2.5-coder:3b` | [Ollama Setup Guide](./docs/providers/ollama.md) |
-| **OpenAI** | `openai` | `gpt-5.4` | [OpenAI Setup Guide](./docs/providers/openai.md) |
+| Provider             | API Type                    | Example Model          | Setup Guide                                                                                                 |
+| :------------------- | :-------------------------- | :--------------------- | :---------------------------------------------------------------------------------------------------------- |
+| **Anthropic Claude** | `claude`                    | `claude-sonnet-4-6`    | [Anthropic Claude Setup Guide](./docs/providers/anthropic-claude.md)                                        |
+| **Google Gemini**    | `gemini`                    | `gemini-2.5-flash`     | [Google Gemini Setup Guide](./docs/providers/google-gemini.md)                                              |
+| **Google Vertex AI** | `gemini` (`auth: "gcloud"`) | `gemini-2.5-flash`     | [Vertex AI Setup Guide](./docs/providers/vertexai.md) &middot; [gcloud Setup Guide](./docs/gcloud-setup.md) |
+| **Groq**             | `openai`                    | `openai/gpt-oss-120b`  | [Groq Setup Guide](./docs/providers/groq.md)                                                                |
+| **Mistral AI**       | `openai`                    | `mistral-small-latest` | [Mistral AI Setup Guide](./docs/providers/mistral.md)                                                       |
+| **Ollama**           | `openai`                    | `qwen2.5-coder:3b`     | [Ollama Setup Guide](./docs/providers/ollama.md)                                                            |
+| **OpenAI**           | `openai`                    | `gpt-5.4`              | [OpenAI Setup Guide](./docs/providers/openai.md)                                                            |
 
 Any other OpenAI-, Gemini-, or Claude-compatible endpoint (such as OpenRouter, DeepSeek, vLLM, or LM Studio) can be added directly in `asum.json`. See [Adding a New AI Provider](./docs/adding-providers.md).
 
@@ -85,7 +86,7 @@ git add .
 asum
 
 # 3. Paste after -m (clipboard is already POSIX single-quoted)
-git commit -m 
+git commit -m
 # then Cmd+V / Ctrl+V
 ```
 
@@ -138,32 +139,29 @@ For a full template with all providers, see [asum.json.example](./asum.json.exam
 
 Because JSON does not allow comments, here is the full schema reference. Unknown keys are rejected by `asum`.
 
-| Key | Required | Description |
-| :--- | :--- | :--- |
-| `default_model` | Yes | Primary model in `"slug/model"` format. Splits at the first `/` so model IDs containing `/` (for example, `groq/openai/gpt-oss-120b`) work. |
-| `fallback_models` | No | Ordered list of `"slug/model"` strings tried sequentially when the primary model fails. |
-| `defaults` | No | Default generation parameters inherited by all providers: `max_output_tokens`, `reasoning`, `temperature`, `top_p`. |
-| `providers` | Yes | Array of provider definitions. |
-| `providers[].slug` | Yes | Unique non-empty identifier without `/`, referenced by `default_model` and `fallback_models`. |
-| `providers[].type` | Yes | API wire protocol: `"openai"`, `"gemini"`, or `"claude"`. |
-| `providers[].url` | No | Base URL override. Defaults to `https://api.openai.com/v1`, `https://generativelanguage.googleapis.com/v1beta`, or `https://api.anthropic.com/v1`. |
-| `providers[].api_key` | Conditional | Required for referenced providers, except when `auth` is `"gcloud"` or `type` is `"openai"` with a custom `url` (such as Ollama). |
-| `providers[].auth` | No | Set to `"gcloud"` for Google Vertex AI (`type: "gemini"` with an explicit `https://` `url` on `googleapis.com`). Runs `gcloud auth print-access-token` lazily on request. |
-| `providers[].headers` | No | Map of extra HTTP headers. Applied last so they can override default headers. |
-| `providers[].extra_body` | No | JSON object deeply merged last into the request body. |
-| `providers[].max_output_tokens`, `reasoning`, `temperature`, `top_p` | No | Per-provider overrides. Omit to inherit from `defaults`; set to `null` to omit the parameter from requests (note: `max_output_tokens: null` is invalid for `claude`, which defaults to `8192`). |
-| `diff` | No | Diff settings: `max_length` (default `36000`), `extensions` (default common code/config globs), `tree_view` (default `true`), `reduction_mode` (`"file"` or `"hunk"`, default `"file"`), `max_hunks_per_file` (default `3`). |
-| `prompts` | No | Custom prompt templates: `system` and `user` (must contain `{{diff}}`). |
+| Key                                                                  | Required    | Description                                                                                                                                                                                                                  |
+| :------------------------------------------------------------------- | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default_model`                                                      | Yes         | Primary model in `"slug/model"` format. Splits at the first `/` so model IDs containing `/` (for example, `groq/openai/gpt-oss-120b`) work.                                                                                  |
+| `fallback_models`                                                    | No          | Ordered list of `"slug/model"` strings tried sequentially when the primary model fails.                                                                                                                                      |
+| `defaults`                                                           | No          | Default generation parameters inherited by all providers: `max_output_tokens`, `reasoning`, `temperature`, `top_p`.                                                                                                          |
+| `providers`                                                          | Yes         | Array of provider definitions.                                                                                                                                                                                               |
+| `providers[].slug`                                                   | Yes         | Unique non-empty identifier without `/`, referenced by `default_model` and `fallback_models`.                                                                                                                                |
+| `providers[].type`                                                   | Yes         | API wire protocol: `"openai"`, `"gemini"`, or `"claude"`.                                                                                                                                                                    |
+| `providers[].url`                                                    | No          | Base URL override. Defaults to `https://api.openai.com/v1`, `https://generativelanguage.googleapis.com/v1beta`, or `https://api.anthropic.com/v1`.                                                                           |
+| `providers[].api_key`                                                | Conditional | Required for referenced providers, except when `auth` is `"gcloud"` or `type` is `"openai"` with a custom `url` (such as Ollama).                                                                                            |
+| `providers[].auth`                                                   | No          | Set to `"gcloud"` for Google Vertex AI (`type: "gemini"` with an explicit `https://` `url` on `googleapis.com`). Runs `gcloud auth print-access-token` lazily on request.                                                    |
+| `providers[].headers`                                                | No          | Map of extra HTTP headers. Applied last so they can override default headers.                                                                                                                                                |
+| `providers[].extra_body`                                             | No          | JSON object deeply merged last into the request body.                                                                                                                                                                        |
+| `providers[].max_output_tokens`, `reasoning`, `temperature`, `top_p` | No          | Per-provider overrides. Omit to inherit from `defaults`; set to `null` to omit the parameter from requests (note: `max_output_tokens: null` is invalid for `claude`, which defaults to `8192`).                              |
+| `diff`                                                               | No          | Diff settings: `max_length` (default `36000`), `extensions` (default common code/config globs), `tree_view` (default `true`), `reduction_mode` (`"file"` or `"hunk"`, default `"file"`), `max_hunks_per_file` (default `3`). |
+| `prompts`                                                            | No          | Custom prompt templates: `system` and `user` (must contain `{{diff}}`).                                                                                                                                                      |
 
 ### Provider Fallback and `extra_body` Example
 
 ```json
 {
   "default_model": "gemini/gemini-2.5-flash",
-  "fallback_models": [
-    "claude/claude-sonnet-4-6",
-    "ollama/qwen2.5-coder:3b"
-  ],
+  "fallback_models": ["claude/claude-sonnet-4-6", "ollama/qwen2.5-coder:3b"],
   "defaults": {
     "max_output_tokens": 4096,
     "temperature": 0.1
