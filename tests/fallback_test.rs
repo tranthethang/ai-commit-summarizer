@@ -138,9 +138,16 @@ async fn test_fallback_all_providers_fail_returns_combined_error() {
     assert!(result.is_err());
     let error_msg = result.unwrap_err().to_string();
     assert!(error_msg.contains("All providers failed"));
-    assert!(error_msg.contains("openai"));
-    assert!(error_msg.contains("github: GitHub 503 Service Unavailable"));
-    assert!(error_msg.contains("groq: Groq rate limited"));
+    let primary_pos = error_msg
+        .find("openai: OpenAI connection refused")
+        .expect("combined error should contain primary error");
+    let fb1_pos = error_msg
+        .find("github: GitHub 503 Service Unavailable")
+        .expect("combined error should contain first fallback error");
+    let fb2_pos = error_msg
+        .find("groq: Groq rate limited")
+        .expect("combined error should contain second fallback error");
+    assert!(primary_pos < fb1_pos && fb1_pos < fb2_pos);
 }
 
 #[tokio::test]

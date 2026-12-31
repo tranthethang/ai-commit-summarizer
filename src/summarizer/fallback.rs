@@ -37,6 +37,8 @@ impl Summarizer for FallbackSummarizer {
     /// to each configured provider in order. Collects all errors and returns
     /// a combined error if every provider fails.
     async fn summarize(&self, diff: &str) -> anyhow::Result<String> {
+        let mut errors = Vec::with_capacity(self.fallbacks.len() + 1);
+
         // Try the primary provider first
         match self.primary.summarizer.summarize(diff).await {
             Ok(result) => return Ok(result),
@@ -45,11 +47,11 @@ impl Summarizer for FallbackSummarizer {
                     "Primary provider '{}' failed: {}. Trying fallbacks...",
                     self.primary.name, e
                 );
+                errors.push(format!("{}: {}", self.primary.name, e));
             }
         }
 
         // Try each fallback provider in order
-        let mut errors = Vec::new();
         for (index, named) in self.fallbacks.iter().enumerate() {
             info!(
                 "Retrying with fallback provider '{}' ({}/{})...",

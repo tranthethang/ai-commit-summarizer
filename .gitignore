@@ -28,6 +28,7 @@ target
 
 *.db
 asum.toml
+asum.json
 
 tarpaulin-report.html
 build_rs_cov.profraw

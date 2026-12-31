@@ -315,3 +315,51 @@ fn test_commit_message_via_stdin_fails_with_nothing_staged() {
             .contains("git commit failed")
     );
 }
+
+#[test]
+fn test_get_git_diff_excludes_asum_configs_at_any_depth() {
+    let dir = tempdir().unwrap();
+    let repo_path = dir.path();
+    init_repo_with_identity(repo_path);
+
+    std::fs::create_dir_all(repo_path.join("sub")).unwrap();
+    std::fs::write(repo_path.join("asum.json"), r#"{"api_key":"root-secret"}"#).unwrap();
+    std::fs::write(
+        repo_path.join("sub/asum.json"),
+        r#"{"api_key":"nested-secret"}"#,
+    )
+    .unwrap();
+    std::fs::write(repo_path.join("asum.toml"), "api_key = \"toml-secret\"\n").unwrap();
+    std::fs::write(repo_path.join("package.json"), r#"{"name":"demo-pkg"}"#).unwrap();
+    std::fs::write(repo_path.join("main.rs"), "fn main() {}\n").unwrap();
+
+    Command::new("git")
+        .args([
+            "add",
+            "asum.json",
+            "sub/asum.json",
+            "asum.toml",
+            "package.json",
+            "main.rs",
+        ])
+        .current_dir(repo_path)
+        .output()
+        .unwrap();
+
+    let default_exts = asum::config::defaults::default_extensions();
+    let diff = get_git_diff_in_path(&default_exts, repo_path.to_str().unwrap()).unwrap();
+    assert!(diff.contains("main.rs"));
+    assert!(diff.contains("package.json"));
+    assert!(diff.contains("demo-pkg"));
+    assert!(!diff.contains("root-secret"));
+    assert!(!diff.contains("nested-secret"));
+    assert!(!diff.contains("toml-secret"));
+
+    // Explicit extension matching asum.json must still not leak config content
+    let explicit_exts = vec!["asum.json".to_string(), "*.rs".to_string()];
+    let diff_explicit = get_git_diff_in_path(&explicit_exts, repo_path.to_str().unwrap()).unwrap();
+    assert!(diff_explicit.contains("main.rs"));
+    assert!(!diff_explicit.contains("root-secret"));
+    assert!(!diff_explicit.contains("nested-secret"));
+    assert!(!diff_explicit.contains("toml-secret"));
+}

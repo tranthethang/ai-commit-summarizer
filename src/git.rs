@@ -79,12 +79,14 @@ pub fn get_git_diff_in_path(extensions: &[String], path: &str) -> anyhow::Result
     for ext in extensions {
         args.push(ext);
     }
-    // Explicitly exclude generated or binary-like files that aren't useful for summaries
+    // Explicitly exclude generated or binary-like files and ASUM config files containing secrets
     args.extend([
         ":(exclude)*-lock.json",
         ":(exclude)package-lock.json",
         ":(exclude)pnpm-lock.yaml",
         ":(exclude)*.min.js",
+        ":(exclude,glob)**/asum.json",
+        ":(exclude,glob)**/asum.toml",
     ]);
 
     let output = Command::new("git").args(args).current_dir(path).output()?;
