@@ -1,3 +1,4 @@
+use crate::config::defaults;
 use crate::config::{AsumConfig, DiffReductionMode, Provider, ProviderConfig};
 use anyhow::{Result, anyhow};
 use serde::{Deserialize, Serialize};
@@ -180,64 +181,6 @@ pub fn load_from_toml_impl(path: &Path) -> Result<AsumConfig> {
     let content = fs::read_to_string(path)?;
     let toml_config: TomlConfig = toml::from_str(&content)?;
 
-    let default_extensions = vec![
-        "*.java", "*.php", "*.js", "*.jsx", "*.ts", "*.tsx", "*.vue", "*.svelte", "*.scss",
-        "*.css", "*.html", "*.rs", "*.py", "*.pyi", "*.go", "*.c", "*.cpp", "*.h", "*.hpp", "*.cs",
-        "*.rb", "*.swift", "*.kt", "*.kts", "*.dart", "*.sh", "*.sql", "*.md", "*.yml", "*.yaml",
-        "*.toml", "*.json",
-    ]
-    .into_iter()
-    .map(String::from)
-    .collect();
-
-    let default_system_prompt = r#"# SYSTEM IDENTITY
-You are an expert Git Commit Generator. Your goal is to produce high-quality, professional commit messages following Conventional Commits 1.0.0.
-
-# STRICT RULES
-1. MANDATORY HEADER: Every response MUST start with `<type>(<scope>): <description>`.
-2. TYPES: Only use: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
-3. DESCRIPTION: Use imperative mood, lowercase, no period at the end (per Conventional Commits spec), max 50 chars.
-4. BODY (OPTIONAL): Use bullet points ("- ") to explain "what" and "why".
-5. OUTPUT: Return ONLY the raw commit message. No preamble, no backticks, no markdown blocks.
-
-# BODY STYLE RULES
-- Write in English only.
-- Each bullet point MUST be a complete sentence with a clear subject, verb, and object or complement.
-- Each bullet point MUST end with a period (.).
-- Use active voice. Write "Add retry logic for rate-limited requests." not "Retry logic added."
-- Be specific and concise. Avoid vague phrases like "various changes" or "some fixes."
-- Header line does NOT end with a period (Conventional Commits spec).
-
-# FEW-SHOT EXAMPLES
-
-Example 1 (Simple Fix):
-fix(ui): correct button alignment on mobile
-
-Example 2 (Feature with Body):
-feat(auth): implement oauth2 login flow
-
-- Add Google and GitHub provider support to the authentication module.
-- Implement secure callback handling to prevent token leakage.
-- Encrypt user tokens before persisting them to the database.
-
-Example 3 (Breaking Change):
-refactor(api)!: migrate to async/await syntax
-
-- Rewrite all controllers to use non-blocking async handlers.
-- Update the database driver to support connection pooling.
-
-BREAKING CHANGE: the synchronous API is no longer supported."#.to_string();
-
-    let default_user_prompt = r#"[INPUT DIFF]
-{{diff}}
-
-[OUTPUT]"#
-        .to_string();
-
-    let default_enable_tree_view = true;
-    let default_diff_reduction_mode = DiffReductionMode::File;
-    let default_max_hunks_per_file = 3;
-
     let provider = build_provider_config(toml_config.general.active_provider, &toml_config)?;
 
     // Build fallback provider configs from the fallbacks list
@@ -260,29 +203,29 @@ BREAKING CHANGE: the synchronous API is no longer supported."#.to_string();
         git_extensions: toml_config
             .general
             .git_extensions
-            .unwrap_or(default_extensions),
+            .unwrap_or_else(defaults::default_extensions),
         enable_tree_view: toml_config
             .general
             .enable_tree_view
-            .unwrap_or(default_enable_tree_view),
+            .unwrap_or(defaults::DEFAULT_ENABLE_TREE_VIEW),
         diff_reduction_mode: toml_config
             .general
             .diff_reduction_mode
-            .unwrap_or(default_diff_reduction_mode),
+            .unwrap_or(defaults::DEFAULT_DIFF_REDUCTION_MODE),
         max_hunks_per_file: toml_config
             .general
             .max_hunks_per_file
-            .unwrap_or(default_max_hunks_per_file),
+            .unwrap_or(defaults::DEFAULT_MAX_HUNKS_PER_FILE),
         system_prompt: toml_config
             .prompts
             .as_ref()
             .and_then(|p| p.system_prompt.clone())
-            .unwrap_or(default_system_prompt),
+            .unwrap_or_else(|| defaults::DEFAULT_SYSTEM_PROMPT.to_string()),
         user_prompt: toml_config
             .prompts
             .as_ref()
             .and_then(|p| p.user_prompt.clone())
-            .unwrap_or(default_user_prompt),
+            .unwrap_or_else(|| defaults::DEFAULT_USER_PROMPT.to_string()),
         ai_temperature: toml_config.ai_params.temperature,
         ai_top_p: toml_config.ai_params.top_p,
         ai_num_predict: toml_config.ai_params.num_predict,
